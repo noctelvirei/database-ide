@@ -96,4 +96,6 @@ Reviewed 2026-11-16:
 - Driver research: [SQL Server](https://github.com/noctelvirei/database-ide/issues/4), [PostgreSQL and MySQL](https://github.com/noctelvirei/database-ide/issues/5), [PostgreSQL domain sign-in](https://github.com/noctelvirei/database-ide/issues/15)
 - Toolkit and plan viewer research: [#3](https://github.com/noctelvirei/database-ide/issues/3), [#6](https://github.com/noctelvirei/database-ide/issues/6)
 
-No code exists yet, so there are no known violations.
+The Comments section departs on purpose from the API Guidelines' advice to document every public item: a doc comment that only restates a name is deleted.
+
+Known violations: the two plain comments in the test servers' `Drop for Server` impls (`crates/test-servers/src/mysql.rs` and `postgres.rs`) stay until [DAT-82](https://github.com/noctelvirei/database-ide/issues/66), because removing them needs a code change Clippy asks for.
