@@ -24,12 +24,14 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 ## `crates/engine/src/mssql/values.rs`
 
 - SQL Server datetime counts 1/300-second ticks; mssql/values.rs rounds them to the millisecond precision SQL Server displays.
+- mssql-tds exposes dates only as day counts and the engine has no calendar dependency, so mssql/values.rs date_text converts days to a Gregorian date with the constant-time 400-year era algorithm instead of looping.
 
 ## `crates/engine/src/mysql.rs`
 
 - mysql.rs request applies database changes only from batches that completed or were never sent; a batch whose worker still holds its Arc may yet record a USE, so it stays queued.
 - On a MySQL run timeout, mysql.rs sets timed_out and lets the event stream report it at exhaustion instead of sending an event, so a full event channel cannot delay KILL QUERY.
 - mysql_async must not have an in-flight protocol read dropped, so after cancel or timeout mysql.rs keeps polling the original future while repeating KILL QUERY, and discards the session if it does not finish within 3 seconds.
+- mysql.rs DatabaseChanges keeps one OnceLock per statement so the worker can record a USE target while current_database still returns &str without locking.
 
 ## `crates/engine/src/mysql/diagnostics.rs`
 
@@ -65,6 +67,7 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 - A PostgreSQL run in postgres.rs reports closed() only if the worker never marked it handled; the flag is read after the event channel closes, which is safe because the worker sets it before dropping the sender.
 - postgres.rs switch_database passes the database name unquoted because dbname is a startup protocol value, not SQL text.
 - When the postgres.rs worker exits, requests still queued are dropped without being marked handled, so each of their runs ends with the closed() error.
+- postgres.rs idle_query acknowledges notices itself while it runs, so internal statements never stall on the connection task's notice barrier.
 
 ## `crates/engine/src/postgres/cancel.rs`
 
@@ -96,6 +99,7 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 
 - Connection errors in crates/engine/src/session.rs redact the password from the final message, not only the diagnostic, because a supplied name or address may itself contain the password.
 - certificate_failure in crates/engine/src/session.rs matches the formatted "(os error ...)" text because native-tls exposes those Schannel statuses only in the io::Error display.
+- certificate_failure in crates/engine/src/session.rs falls back to matching certificate diagnostics in error text, because native-tls hides the Schannel status and mssql-tds erases it on its direct TLS path; only certificate markers are matched.
 
 ## `crates/engine/src/spill.rs`
 

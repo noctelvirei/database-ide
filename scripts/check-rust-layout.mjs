@@ -121,10 +121,7 @@ function lexRust(text) {
   return { code: code.join(''), comments };
 }
 
-const isExemptComment = (comment) =>
-  /^\/\/[/!](?!\/)/.test(comment.text) ||
-  /^\/\*[*!](?![*/])/.test(comment.text) ||
-  /^\/\/\s*SAFETY:/.test(comment.text);
+const isSafetyComment = (comment) => /^\/\/\s*SAFETY:/.test(comment.text);
 
 const allowance = JSON.parse(
   readFileSync(path.join(root, 'scripts/comment-allowance.json'), 'utf8'),
@@ -140,18 +137,17 @@ for (const file of sources) {
       if (rule.pattern.test(line)) failures.push(`${file}:${index + 1}: ${rule.message}`);
     }
   });
-  const plain = comments.filter((comment) => !isExemptComment(comment));
+  const counted = comments.filter((comment) => !isSafetyComment(comment));
   const allowed = allowance[file] ?? 0;
-  if (plain.length > allowed) {
-    const lines = plain.map((comment) => comment.line).join(', ');
+  if (counted.length > allowed) {
     failures.push(
-      `${file}: ${plain.length} plain comments (lines ${lines}), ${allowed} allowed; ` +
-        'put decisions in docs/adr/ and workarounds in the tracker (CODE_STANDARDS.md, Comments)',
+      `${file}: ${counted.length} comment lines, ${allowed} allowed; a new comment must pass ` +
+        'CODE_STANDARDS.md, Comments, and raise this allowance in the same change',
     );
-  } else if (plain.length < allowed) {
+  } else if (counted.length < allowed) {
     failures.push(
-      `${file}: ${plain.length} plain comments but ${allowed} allowed; ` +
-        `set its entry in scripts/comment-allowance.json to ${plain.length || 'nothing (remove it)'}`,
+      `${file}: ${counted.length} comment lines but ${allowed} allowed; ` +
+        `set its entry in scripts/comment-allowance.json to ${counted.length || 'nothing (remove it)'}`,
     );
   }
 }

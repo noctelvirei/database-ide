@@ -460,7 +460,6 @@ fn closed() -> Event {
     }
 }
 
-/// Internal housekeeping never blocks the connection's notice acknowledgement barrier.
 async fn idle_query(
     client: &Client,
     notices: &mut mpsc::Receiver<Notice>,

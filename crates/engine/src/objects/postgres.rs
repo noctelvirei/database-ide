@@ -383,7 +383,6 @@ struct ScriptRow {
     inherited: bool,
 }
 
-/// ruleutils.c emits ordinary literals under either setting, never E literals.
 fn portable_literals(sql: &str, strings: &str) -> Result<String, Error> {
     let tokens = Tokenizer::new(&PostgreSqlDialect {}, sql)
         .with_unescape(false)
@@ -558,7 +557,6 @@ async fn query<T: DeserializeOwned>(session: &mut dyn Session, sql: &str) -> Res
     }
 }
 
-/// Session exposes simple-query SQL only. E literals do not depend on standard_conforming_strings.
 fn literal(value: &str) -> Result<String, Error> {
     if value.contains('\0') {
         return Err(Error::Nul);

@@ -7,9 +7,7 @@ use std::time::Duration;
 
 /// DDL can exceed 30 seconds under concurrent load; allow two minutes per query and drain.
 pub const QUERY_TIMEOUT: Duration = Duration::from_secs(120);
-/// Give the independent observer time to read DMVs even while DDL is busy.
 const DIAGNOSTIC_TIMEOUT: Duration = Duration::from_secs(15);
-/// Allow a loaded TLS session to close without retaining its locks indefinitely.
 const CLOSE_TIMEOUT: Duration = Duration::from_secs(15);
 
 /// Captures request blockers and application/database lock owners without SQL text or credentials.

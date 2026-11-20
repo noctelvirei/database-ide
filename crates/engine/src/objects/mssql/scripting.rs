@@ -263,7 +263,6 @@ impl Module {
     }
 }
 
-/// Rebuild only the module header: ALTER sources and sp_rename leave stale names in sql_modules.
 fn module_header(
     sql: &str,
     name: &str,

@@ -183,7 +183,6 @@ fn clock(nanos: u64, scale: u8) -> String {
     text
 }
 
-/// The driver exposes day counts but no calendar conversion. Gregorian 400-year eras avoid loops.
 fn date_text(days: i64) -> String {
     let z = days + 306;
     let era = z.div_euclid(146097);

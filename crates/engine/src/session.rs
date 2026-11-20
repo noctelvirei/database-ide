@@ -130,8 +130,6 @@ fn connect_address(details: &crate::connections::Connection) -> String {
     format!("{}:{}", details.host, details.port.unwrap_or(default))
 }
 
-/// native-tls hides Schannel's status; mssql-tds also erases it on its direct TLS path.
-/// Match only certificate diagnostics when no structured certificate error is exposed.
 pub(crate) fn certificate_failure(error: &(dyn std::error::Error + 'static)) -> bool {
     if let Some(io) = error.downcast_ref::<std::io::Error>()
         && io.raw_os_error().is_some_and(|code| {

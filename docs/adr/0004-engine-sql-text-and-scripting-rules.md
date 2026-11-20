@@ -10,6 +10,12 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 - sqlparser can emit a COPY payload token before the semicolon that precedes it in the text, so completion lexing in crates/engine/src/completion.rs sorts tokens by start offset.
 - When completion in crates/engine/src/completion.rs reads a table alias, clause words (sqlparser RESERVED_FOR_TABLE_ALIAS plus AS, VALUES, INTO) are never taken as the alias, even on an engine where they are not reserved, because they still start the next clause.
 
+## `crates/engine/src/completion/keywords.rs`
+
+- The PostgreSQL list in crates/engine/src/completion/keywords.rs is the words a ColId cannot be: the RESERVED_KEYWORD and TYPE_FUNC_NAME_KEYWORD entries of PostgreSQL 18 src/include/parser/kwlist.h. Refresh it from that file when the supported version changes.
+- The SQL Server list in crates/engine/src/completion/keywords.rs is the Transact-SQL reserved keyword list from Microsoft Learn (reserved-keywords-transact-sql, view sql-server-ver17). Refresh it from that page.
+- The MySQL list in crates/engine/src/completion/keywords.rs is the reserved words from the MySQL 8.4 reference manual keywords page. Refresh it from that page when the supported version changes.
+
 ## `crates/engine/src/connections/credentials.rs`
 
 - crates/engine/src/connections/credentials.rs keeps only the formatted text of a keyring::Error, never the error value, because keyring's BadEncoding carries the password bytes, including in its source chain.
@@ -45,6 +51,11 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 - joined in crates/engine/src/format.rs keeps `$-2.5` together: the sign after a money sigil belongs to the money literal, not a binary operator.
 - The formatter in crates/engine/src/format.rs keeps the original presence or absence of space around a dot, because in a fragment the spacing decides whether the dot is part of a number or a separate token.
 - The formatter in crates/engine/src/format.rs never inserts a space inside `1--2`: it is arithmetic, and `--` followed by a space starts a MySQL comment.
+- Lexeme::gap in crates/engine/src/format.rs holds the original whitespace between a token and the previous significant token; the formatter reads it to keep spacing that changes meaning.
+- The formatter's KEYWORDS list in crates/engine/src/format.rs holds only clause and operator words it upper-cases and breaks on; contextual words and type or function names stay as written even though sqlparser classes them as keywords.
+- Parenthesis::base in crates/engine/src/format.rs is the enclosing query's clause indentation, counted in four-space levels.
+- Parenthesis::indent in crates/engine/src/format.rs is the enclosing item's indentation, counted in four-space levels.
+- Parenthesis::item_depth in crates/engine/src/format.rs is the parenthesis depth at which commas and clause keywords belong to the enclosing query rather than to a nested expression.
 
 ## `crates/engine/src/grid_edit.rs`
 
@@ -67,11 +78,13 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 ## `crates/engine/src/grid_edit/postgres.rs`
 
 - PostgreSQL grid editing (crates/engine/src/grid_edit/postgres.rs, inspect) resolves the already-quoted provenance name with to_regclass and reads schema and table names back separately, so names containing dots are never split.
+- PostgreSQL grid editing (crates/engine/src/grid_edit/postgres.rs, QUERY) reads key columns from pg_index, because a constraint definition is display text; INCLUDE columns and expression, partial or deferred indexes are not usable keys.
 
 ## `crates/engine/src/objects/mssql/scripting.rs`
 
 - SQL Server table scripts in crates/engine/src/objects/mssql/scripting.rs emit foreign keys after the table's standalone unique indexes, because a self-referencing foreign key can target one of those indexes.
 - For triggers, module_header in crates/engine/src/objects/mssql/scripting.rs replaces only the ON target identifier with the current table, because sp_rename leaves the old parent name in sys.sql_modules.
+- module_header in crates/engine/src/objects/mssql/scripting.rs rebuilds only the module header from current catalog names, because sys.sql_modules keeps the original text, including ALTER and names made stale by sp_rename.
 
 ## `crates/engine/src/objects/mysql.rs`
 
@@ -95,6 +108,8 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 - PostgreSQL scripting in crates/engine/src/objects/postgres.rs re-resolves the object from the catalog by key and checks its name and schema before scripting; caller-supplied names are never trusted as SQL.
 - PostgreSQL scripts from crates/engine/src/objects/postgres.rs record search_path with $user already resolved to schema names, because a destination login can have a different schema with the same name.
 - query in crates/engine/src/objects/postgres.rs drains the whole run even after an error, so the caller's session is left idle and usable.
+- portable_literals in crates/engine/src/objects/postgres.rs rewrites only ordinary string literals, because ruleutils.c (the pg_get_*def functions) emits ordinary literals under either standard_conforming_strings setting and never E literals.
+- literal in crates/engine/src/objects/postgres.rs builds E'...' literals because Session runs simple-query SQL only (no bind parameters) and E literals mean the same under either standard_conforming_strings setting.
 
 ## `crates/engine/src/plan/mysql.rs`
 

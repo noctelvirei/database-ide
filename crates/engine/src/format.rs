@@ -135,7 +135,6 @@ fn has_unicode_escaped_identifier(tokens: &[Lexeme<'_>]) -> bool {
 struct Lexeme<'a> {
     token: Token,
     raw: &'a str,
-    /// Original whitespace between this token and the previous significant token.
     gap: &'a str,
     keyword: Option<&'static str>,
 }
@@ -195,7 +194,6 @@ impl Lexeme<'_> {
     }
 }
 
-/// Deliberately excludes contextual words and type/function names, even if sqlparser calls them keywords.
 const KEYWORDS: &[&str] = &[
     "SELECT",
     "FROM",
@@ -443,12 +441,9 @@ fn inline(tokens: &[Lexeme<'_>]) -> String {
 
 struct Parenthesis {
     subquery: bool,
-    /// Enclosing query's clause indentation, in four-space levels.
     base: usize,
-    /// Enclosing item's indentation, in four-space levels.
     indent: usize,
     clause: Option<&'static str>,
-    /// Parenthesis nesting at which commas and clauses belong to the enclosing query.
     item_depth: usize,
 }
 

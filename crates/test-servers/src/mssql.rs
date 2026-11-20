@@ -23,10 +23,8 @@ const PREFIX: &str = "dbide_test_";
 const ADMIN_DATABASE: &str = "master";
 static SWEPT: Mutex<bool> = Mutex::new(false);
 const DDL_LOCK: &str = "dbide_test_harness_ddl";
-/// Match the DDL budget so contention with a slow creator is not mistaken for a hang.
 const DDL_LOCK_TIMEOUT_MS: u32 = 120_000;
 const LOCK_RESPONSE_GRACE: Duration = Duration::from_secs(5);
-/// Model locks and killed-session rollback can outlast one attempt on a busy server.
 const RETRY_TIMEOUT: Duration = Duration::from_secs(120);
 const RETRY_INTERVAL: Duration = Duration::from_millis(500);
 /// Allow TCP, TLS and SSPI/login to finish under load, without an unlimited connection attempt.

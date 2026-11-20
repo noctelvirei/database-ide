@@ -107,8 +107,6 @@ pub(super) async fn inspect(
     }))
 }
 
-/// A constraint's definition is display text, not a structured list of key columns. Use
-/// pg_index instead; INCLUDE columns, expressions and partial/deferred indexes are not keys.
 const QUERY: &str = r#"
 WITH RECURSIVE relation AS (
     SELECT c.oid, c.relname, n.nspname FROM pg_catalog.pg_class c
