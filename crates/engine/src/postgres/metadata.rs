@@ -41,8 +41,6 @@ impl Metadata {
     }
 
     /// Preserves labels and types on failure; catalog work is bounded to two seconds.
-    /// Looked up per result set, never cached: a rename keeps the table OID and column
-    /// number, so cached names would go stale.
     pub(super) async fn columns(&mut self, columns: &[SimpleColumn]) -> Vec<Column> {
         let mut result: Vec<_> = columns.iter().map(values::column).collect();
         let mut found: HashMap<(u32, i16), BaseColumn> = HashMap::new();

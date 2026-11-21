@@ -15,13 +15,11 @@ use gpui_component::ActiveTheme as _;
 use super::{MISESTIMATE, PlanView, Row, icons, object_label, rows};
 use crate::results::Results;
 
-/// One operator box's width and height.
 const BOX_WIDTH: f32 = 150.;
 const BOX_HEIGHT: f32 = 120.;
 /// The distance from one column's or graph row's start to the next's.
 const COLUMN: f32 = 200.;
 const LINE: f32 = 140.;
-/// The empty margin around the graph.
 const MARGIN: f32 = 12.;
 /// The icon's side, and how far its centre (where arrows meet the box) sits below the top.
 const ICON: f32 = 32.;
@@ -30,7 +28,6 @@ const ARROW_Y: f32 = 4. + ICON / 2.;
 /// Where each operator's box goes, by row index: its column (tree depth) and graph row.
 pub(super) struct Layout {
     places: Vec<(usize, usize)>,
-    /// Each row's parent row; `None` for the root.
     parents: Vec<Option<usize>>,
     columns: usize,
     lines: usize,
@@ -68,7 +65,6 @@ impl Layout {
         }
     }
 
-    /// Row `ix`'s parent row, `None` for the root.
     pub(super) fn parent(&self, ix: usize) -> Option<usize> {
         self.parents.get(ix).copied().flatten()
     }
@@ -79,7 +75,6 @@ impl Layout {
         (MARGIN + column as f32 * COLUMN, MARGIN + line as f32 * LINE)
     }
 
-    /// The whole graph's width and height.
     fn size(&self) -> (f32, f32) {
         (
             2. * MARGIN + self.columns.saturating_sub(1) as f32 * COLUMN + BOX_WIDTH,
@@ -115,10 +110,6 @@ fn segment(x: f32, y: f32, length: f32, width: f32, across: bool) -> gpui::Div {
 }
 
 impl PlanView {
-    /// An empty element laid over the graph's scroll area, the same size, drawn just before
-    /// it. If `reveal` asked, it scrolls the selected box into view by the least amount while
-    /// the frame is laid out: the area's size is known only then, and gpui's own
-    /// `scroll_to_item` uses the last frame's size, which a graph just shown doesn't have.
     fn scroller(&self) -> impl IntoElement {
         let pending = self.reveal_pending.clone();
         let scroll = self.graph_scroll.clone();

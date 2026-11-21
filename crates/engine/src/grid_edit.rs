@@ -17,7 +17,6 @@ mod postgres;
 /// Invalid pending changes, catalog failures and Save failures, ready for display.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    /// The engine has no catalog lookup or Save runner yet.
     #[error("Grid editing is not supported yet for {0:?}")]
     Unsupported(Engine),
     /// Values or identifiers cannot be safely represented in SQL.
@@ -34,7 +33,6 @@ pub enum Error {
     Server {
         /// Server or transport diagnostic.
         text: String,
-        /// SQLSTATE, when the session supplied it.
         code: Option<String>,
         /// Zero-based pending change index; None for catalog or transaction commands.
         change: Option<usize>,
@@ -118,11 +116,8 @@ pub enum Change {
 /// The operation performed by a generated statement.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
-    /// One existing row was edited.
     Update,
-    /// One new row was added.
     Insert,
-    /// One existing row was deleted.
     Delete,
 }
 
@@ -169,11 +164,8 @@ impl Script {
 /// Row counts retained by a successful Save; all are zero after an edit conflict.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Counts {
-    /// Rows updated.
     pub updated: u64,
-    /// Rows inserted.
     pub inserted: u64,
-    /// Rows deleted.
     pub deleted: u64,
 }
 

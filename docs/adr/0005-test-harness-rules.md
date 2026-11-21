@@ -95,11 +95,20 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 - sweep in crates/test-servers/src/mssql.rs skips a database when DROP fails with 3702, because an external session can connect between the in-use check and the drop.
 - Forced cleanup in crates/test-servers/src/mssql.rs retries DROP DATABASE on 3702 because KILL can return before the killed session's rollback finishes; the last error is kept for the timeout report.
 - Sweep's cleanup in crates/test-servers/src/mssql.rs does not retry DROP DATABASE on 3702, because a three-part-name user can hold locks from master; returning at once lets sweep skip that database without holding the DDL lock.
+- DDL_LOCK_TIMEOUT_MS in crates/test-servers/src/mssql.rs equals wait::QUERY_TIMEOUT, because the lock holder may spend a full DDL query budget; change them together.
+- run_retry in crates/test-servers/src/mssql.rs retries for up to two minutes because SQL Server's model database lock and rollback of a killed session can outlast one attempt on a busy server.
+- CONNECT_TIMEOUT_SECS in crates/test-servers/src/mssql.rs is 30 seconds and bounds TCP, TLS and SSPI or SQL login together, so a loaded server can finish signing in while a harness connection attempt still cannot wait forever.
+- create_database in crates/test-servers/src/mssql.rs retries CREATE DATABASE on error 1807, because the DDL lock only serializes harness creators and other clients on the server may still hold a lock on the model database.
 
 ## `crates/test-servers/src/mssql/wait.rs`
 
 - wait::diagnostics in crates/test-servers/src/mssql/wait.rs applies DIAGNOSTIC_TIMEOUT to the DMV query only; connecting has its own CONNECT_TIMEOUT_SECS budget.
 - On SQL Server error 1222 the harness reports wait diagnostics (crates/test-servers/src/mssql/wait.rs) because the waiting statement has ended but the blocking transaction still holds its database locks.
+- wait::diagnostics in crates/test-servers/src/mssql/wait.rs reads DMVs on its own observer connection with a 15-second budget, enough while DDL is busy but bounded so a failure report cannot hang.
+- wait::close in crates/test-servers/src/mssql/wait.rs bounds closing a connection at 15 seconds, because a loaded TLS session can be slow to close and must not keep its session-owned locks indefinitely.
+- QUERY_TIMEOUT in crates/test-servers/src/mssql/wait.rs is two minutes for a query and its drain, because harness DDL can exceed 30 seconds when several test processes run against the server at once.
+- query_with_timeout in crates/test-servers/src/mssql/wait.rs takes the timeout as a parameter because sp_getapplock waits on its own server-side @LockTimeout; acquire_lock in crates/test-servers/src/mssql.rs passes that timeout plus LOCK_RESPONSE_GRACE so the lock result arrives before the client gives up.
+- close in crates/test-servers/src/mssql/wait.rs bounds close_connection with CLOSE_TIMEOUT (15 seconds), because a hung TLS close would otherwise keep the session, and the session-owned DDL application lock, alive indefinitely.
 
 ## `crates/test-servers/src/mysql.rs`
 
@@ -111,9 +120,17 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 ## `crates/test-servers/src/postgres.rs`
 
 - The PostgreSQL harness does not capture pg_ctl's output, because the server inherits and keeps those handles and capturing would wait for the server to exit; the -l log file holds diagnostics (crates/test-servers/src/postgres.rs).
+- Both PostgreSQL and MySQL harnesses keep a server's temp folder when shutdown fails, rather than deleting files a live server may still use (crates/test-servers/src/mysql.rs and postgres.rs).
+- The PostgreSQL harness's Server Debug impl must never print the password (crates/test-servers/src/postgres.rs).
+- The PostgreSQL harness keeps its own administrative user on SCRAM even when start_with_sspi enables loopback SSPI for other roles, so harness setup never depends on Windows sign-in (crates/test-servers/src/postgres.rs).
+- The harness's psql ignores psqlrc (-X) and strips inherited PG* overrides so a developer's environment cannot redirect or alter harness commands (crates/test-servers/src/postgres.rs).
+- Harness command errors include exit status and output but never the command line, which can carry credentials (run in crates/test-servers/src/postgres.rs).
 
 ## `crates/test-servers/tests/mssql.rs`
 
 - The test deadline in crates/test-servers/tests/mssql.rs writes straight to stderr because process::exit skips flushing libtest's captured output.
 - The test deadline in crates/test-servers/tests/mssql.rs exits the process rather than panicking, because a panic in the watchdog would leave blocked test threads and child waits running.
 - In crates/test-servers/tests/mssql.rs the parent locks the crashed child's database before the child exits, so a concurrent sweep cannot delete the fixture before the regression check.
+- The SQL Server harness tests in crates/test-servers/tests/mssql.rs allow five minutes per test because the stress case creates and drops 40 databases under load.
+- Child processes in crates/test-servers/tests/mssql.rs get 120 seconds to report ready, matching the harness's DDL budget, since a child may first wait to create its database.
+- The SQL Server harness tests poll child handshake files every 20 ms: prompt, without spinning while another process runs DDL (crates/test-servers/tests/mssql.rs).

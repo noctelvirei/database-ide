@@ -27,7 +27,6 @@ impl std::fmt::Debug for Cancellation {
 }
 
 impl Cancellation {
-    /// Uses the session's resolved endpoint and TLS policy, with no DNS race on cancellation.
     pub(super) fn new(
         client: &tokio_postgres::Client,
         address: SocketAddr,

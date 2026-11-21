@@ -10,7 +10,6 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
-/// How long an entry is kept.
 const KEPT: Duration = Duration::from_secs(90 * 24 * 60 * 60);
 
 /// Held for every append and every read-and-prune, so a prune never drops a run this app
@@ -34,7 +33,6 @@ pub struct Entry {
     pub outcome: Outcome,
 }
 
-/// How a run ended.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Outcome {
@@ -55,7 +53,6 @@ pub fn path() -> Option<PathBuf> {
     Some(connections.with_file_name("history.jsonl"))
 }
 
-/// Milliseconds since the Unix epoch, now.
 pub fn now_ms() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -155,7 +152,6 @@ impl Entry {
     }
 }
 
-/// How long ago something happened, as the panel says it.
 fn age(ms: u64) -> String {
     let minutes = ms / 60_000;
     match minutes {

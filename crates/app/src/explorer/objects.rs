@@ -69,7 +69,6 @@ struct Slot {
     queue: VecDeque<Explore>,
 }
 
-/// A list's load state.
 #[derive(Default)]
 enum Load<T> {
     #[default]
@@ -344,7 +343,6 @@ pub(super) fn filtered(branches: Vec<Branch>, needle: &str) -> Vec<Branch> {
         .collect()
 }
 
-/// The children placeholder or rows for a list in state `load`.
 fn listed<T>(
     parent: &str,
     load: Option<&Load<Vec<T>>>,
@@ -788,7 +786,6 @@ impl Explorer {
         }
     }
 
-    /// A query tab's target on `database` of connected connection `connection`.
     fn database_target(&self, connection: &str, database: &str) -> Option<QueryTarget> {
         let server = self.servers.get(connection)?;
         let mut saved = server.saved.clone();
@@ -821,7 +818,6 @@ impl Explorer {
         }
     }
 
-    /// The selected object, with the connection and database it is in.
     fn selected_object(&self, cx: &gpui::App) -> Option<(String, String, Object)> {
         let Node::Object {
             connection,

@@ -8,7 +8,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::sql_file::Encoding;
 
-/// One tab as it is kept.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct SavedTab {
     pub text: String,

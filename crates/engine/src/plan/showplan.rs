@@ -7,13 +7,10 @@ use quick_xml::{Reader, XmlVersion, events::Event};
 use super::{Object, Operator, Plan, Property, Statement, cost_percent};
 use crate::session::PlanFormat;
 
-/// XML, encoding, filesystem and required plan-shape failures.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    /// A plan file could not be read or written.
     #[error(transparent)]
     Io(#[from] std::io::Error),
-    /// XML syntax was malformed.
     #[error(transparent)]
     Xml(#[from] quick_xml::Error),
     /// The BOM or byte sequence was not valid UTF-8 or UTF-16.

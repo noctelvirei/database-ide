@@ -390,8 +390,6 @@ fn a_million_five_column_rows_keep_only_a_proportional_index() {
     );
 }
 
-/// Reads no longer share one file handle under the lock, so overlapping reads on several
-/// threads must each still get exactly their own rows.
 #[test]
 fn concurrent_overlapping_reads_each_return_their_own_rows() {
     const ROWS: usize = 5_000;

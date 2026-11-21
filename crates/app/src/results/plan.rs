@@ -29,7 +29,6 @@ use graph::Layout;
 /// An estimate this many times too high or too low, or worse, is flagged.
 const MISESTIMATE: f64 = 10.0;
 
-/// How far each level of the tree is indented.
 const INDENT: f32 = 14.;
 
 /// One statement's plan, as the results pane shows it.
@@ -101,13 +100,11 @@ pub struct OperatorState {
     pub misestimate: bool,
     /// The operator's own share of the statement's cost.
     pub cost_percent: f64,
-    /// True for the statement's costliest operator.
     pub costliest: bool,
     pub elapsed_ms: Option<f64>,
     pub logical_reads: Option<u64>,
 }
 
-/// Where a key moves the selection.
 #[derive(Clone, Copy)]
 pub enum Step {
     Previous,
@@ -167,12 +164,10 @@ impl PlanView {
         (&self.plan, self.savable)
     }
 
-    /// The operator `row` stands for.
     fn operator(&self, row: &Row) -> &Operator {
         at(&self.plan.statements[self.statement].root, &row.path)
     }
 
-    /// Selects operator `row`, as a click does.
     pub fn select_row(&mut self, row: usize) {
         self.selected = row.min(self.rows.len().saturating_sub(1));
     }
@@ -418,7 +413,6 @@ fn flatten(operator: &Operator, path: &mut Vec<usize>, rows: &mut Vec<Row>) {
     }
 }
 
-/// The operator at `path` below `root`.
 fn at<'a>(root: &'a Operator, path: &[usize]) -> &'a Operator {
     path.iter().fold(root, |op, &ix| &op.children[ix])
 }

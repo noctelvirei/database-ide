@@ -49,7 +49,6 @@ enum Hits {
 }
 
 impl Found {
-    /// The hit in `database` with catalog key `key`.
     pub(super) fn hit(&self, database: &str, key: &str) -> Option<&Object> {
         match &self.hits {
             Hits::Done(hits) => hits
@@ -67,7 +66,6 @@ fn connection_of(id: &str) -> &str {
 }
 
 impl Explorer {
-    /// The filter's text, trimmed and in lower case.
     pub(super) fn needle(&self, cx: &gpui::App) -> String {
         self.filter.read(cx).value().trim().to_lowercase()
     }

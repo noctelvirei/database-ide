@@ -7,7 +7,6 @@ use gpui_component::select::SelectState;
 
 use crate::keymap::ConfirmFromChoice;
 
-/// A select whose rows are a table's labels.
 pub type Choice = SelectState<Vec<&'static str>>;
 
 /// A select over `options`' labels with `current`'s row chosen, or the first row when
@@ -33,7 +32,6 @@ pub fn value<T: Copy>(options: &[(&'static str, T)], select: &Entity<Choice>, cx
         .map_or(options[0].1, |(_, v)| *v)
 }
 
-/// The chosen row's label.
 pub fn label(select: &Entity<Choice>, cx: &App) -> &'static str {
     select
         .read(cx)

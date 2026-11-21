@@ -27,6 +27,7 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 ## `crates/app/src/export_file.rs`
 
 - export_file::write (crates/app/src/export_file.rs) deletes the engine's `<staging>.partial` file after a failed export, because the engine keeps failed writes as `.partial` and nobody else knows the hidden staging name, so the file would be left behind unseen.
+- export_file::SUGGESTED_NAME (crates/app/src/export_file.rs) suggests results.csv in the save prompt, because CSV is the export format most users want.
 
 ## `crates/app/src/history.rs`
 
@@ -68,6 +69,15 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 
 - The danger dialog's description (crates/app/src/query_tab/dialogs.rs) is read from the tab's dialog state inside the dialog's builder closure, which runs on every draw, so row estimates appear as they arrive.
 - The estimate listener in crates/app/src/query_tab/dialogs.rs ends when the `found` channel closes, which the runtime does when estimating finishes or is stopped; it needs no other stop signal.
+- pick in crates/app/src/query_tab/dialogs.rs tries the exact name before a case-insensitive match, because PostgreSQL database names are case-sensitive, so typing `orders` must pick `orders` even when `Orders` is listed first.
+
+## `crates/app/src/query_tab/file.rs`
+
+- QueryTab::write_file (crates/app/src/query_tab/file.rs) writes the `.sql` file synchronously on the UI thread, because query files are small; result exports, which can be large, go to the background executor instead.
+
+## `crates/app/src/results/grid.rs`
+
+- Grid (crates/app/src/results/grid.rs) keeps its own copy of the table's selection in Grid::selection, updated by selection_changed, because cells are drawn inside the table's update, where the TableState's own selection can't be read.
 
 ## `crates/app/src/results/plan.rs`
 
@@ -78,17 +88,25 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 - The plan graph layout (crates/app/src/results/plan/graph.rs) gives leaves successive rows in order and puts each parent level with its first input, which is the row directly after it in tree order.
 - gpui's scroll offset is how far content has scrolled, as a negative distance; the graph's reveal in crates/app/src/results/plan/graph.rs negates it to get the first shown pixel and returns offsets in the same sign.
 - In the plan graph's element (crates/app/src/results/plan/graph.rs), the boxes are the first children so a box's child index is its row (selected_in_view relies on it), and the last child spans the whole graph so the scroll area covers every box.
+- PlanView::scroller (crates/app/src/results/plan/graph.rs) scrolls the selected box into view from an empty canvas laid over the graph's scroll area while the frame is laid out, because the area's size is known only then, and gpui's scroll_to_item uses the previous frame's size, which a graph just shown doesn't have.
+
+## `crates/app/src/results/plan/icons.rs`
+
+- The plan icons in crates/app/src/results/plan/icons.rs (IMAGES) are decoded once into shared gpui Images in a LazyLock, because a gpui Image's ID is a hash of its bytes, so building new Images per draw would rehash every icon each time.
 
 ## `crates/app/src/runtime.rs`
 
 - Runtime::connect (crates/app/src/runtime.rs) ignores a failed send of the connect outcome: the receiver is gone if the window closed meanwhile, and the unsent session is dropped, which closes it.
 - Runtime::estimate_rows (crates/app/src/runtime.rs) ignores a failed send of an estimate: a closed receiver means the danger dialog has gone, and the stop signal that dropping it sends ends the estimating.
 - The runtime's result collector (complete_current in crates/app/src/runtime.rs) ignores a failed spill-store completion, because a store that failed to write still serves the rows it kept and the grid's heading reports the loss.
+- Runtime::new (crates/app/src/runtime.rs) builds the tokio runtime with two worker threads, because its work (connecting and streaming results) is I/O-bound and needs no more.
+- Spill store reads and writes on the runtime go through blocking (crates/app/src/runtime.rs), which calls tokio::task::block_in_place, because they block on the disk and this lets tokio move the worker's other tasks to another thread meanwhile.
 
 ## `crates/app/src/ui_script.rs`
 
 - UiScript::load (crates/app/src/ui_script.rs) deletes leftover done, shot and mark signal files from an earlier run, because a waiting test runner would read them as this run's signals and stop early.
 - UiScript::play (crates/app/src/ui_script.rs) parses script keys with Keystroke::parse_with_os, because Keystroke::parse wants a 'static key string; the OS argument only resolves `secondary-`, which scripts don't use.
+- WAIT_LIMIT in crates/app/src/ui_script.rs is 100 s because two million-row saves and a million-row run take about 30 s on a loaded machine; the whole script still has the harness's own deadline (crates/app/tests/support/mod.rs run_script).
 
 ## `crates/app/src/workbench.rs`
 

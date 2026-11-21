@@ -450,7 +450,6 @@ const ICONS: [(&str, &[u8]); 113] = [
     ),
 ];
 
-/// The icon for an operator nothing else matches.
 const CATCH_ALL: &str = "iterator_catch_all";
 
 /// Words in a PostgreSQL or MySQL operator's name, lower case, and the icon they get. The
@@ -495,7 +494,6 @@ const BY_WORDS: [(&str, &str); 37] = [
     ("modifytable", "update"),
 ];
 
-/// The decoded icons, made once: an image's ID is a hash of its bytes.
 static IMAGES: LazyLock<HashMap<&'static str, Arc<Image>>> = LazyLock::new(|| {
     ICONS
         .iter()
@@ -511,7 +509,6 @@ pub fn for_operator(operator: &Operator, root: bool) -> Arc<Image> {
     IMAGES[name_for(operator, root)].clone()
 }
 
-/// The icon's file name for `operator`.
 fn name_for(operator: &Operator, root: bool) -> &'static str {
     if root {
         return "result";

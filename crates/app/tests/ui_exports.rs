@@ -31,7 +31,6 @@ const CSV: &str = "\u{feff}id,name\r\n1,apple\r\n2,\"it's, \"\"ripe\"\"\"\r\n3,\
 struct Database<'a> {
     /// Runs SQL and returns its rows as text, one per line, without headers.
     query: &'a dyn Fn(&str) -> String,
-    /// Runs a SQL script file.
     load: &'a dyn Fn(&Path),
 }
 

@@ -8,11 +8,8 @@ use mssql_tds::connection::tds_client::{ResultSet, StatementResult, TdsClient};
 use mssql_tds::connection_provider::tds_connection_provider::TdsConnectionProvider;
 use mssql_tds::core::EncryptionSetting;
 
-/// The stress case creates 40 databases; allow five minutes for its full lifecycle under load.
 const TEST_TIMEOUT: Duration = Duration::from_secs(300);
-/// A ready child may first need the harness's full DDL budget to create its database.
 const CHILD_READY_TIMEOUT: Duration = Duration::from_secs(120);
-/// Check file handshakes promptly without spinning while another process performs DDL.
 const CHILD_POLL_INTERVAL: Duration = Duration::from_millis(20);
 
 fn assert_removed(database: &Mssql, name: &str) {

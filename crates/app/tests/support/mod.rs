@@ -116,7 +116,6 @@ fn private_working_set_mb(pid: u32) -> f64 {
     bytes / (1024. * 1024.)
 }
 
-/// The state recorded after the step called `step`.
 pub fn state<'a>(lines: &'a [Value], step: &str) -> &'a Value {
     let line = lines
         .iter()

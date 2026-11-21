@@ -44,14 +44,12 @@ const TLS_MODES: [(&str, TlsMode); 3] = [
     ("Off", TlsMode::Off),
 ];
 
-/// The danger check choices; the first inherits from the folder.
 pub const DANGER_CHECKS: [(&str, Option<bool>); 3] = [
     ("Inherit from folder", None),
     ("On", Some(true)),
     ("Off", Some(false)),
 ];
 
-/// Where Test stands, shown under the form.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(tag = "state", content = "message", rename_all = "snake_case")]
 pub enum TestStatus {
@@ -205,7 +203,6 @@ impl ConnectionForm {
         }
     }
 
-    /// The field the dialog focuses when it opens.
     pub fn first_field(&self, cx: &gpui::App) -> FocusHandle {
         self.name.focus_handle(cx)
     }

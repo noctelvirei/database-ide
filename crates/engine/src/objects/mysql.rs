@@ -20,10 +20,8 @@ mod metadata;
 mod queries;
 mod scripts;
 
-/// Catalog, session and unsupported operation failures, ready for display.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    /// A failed run, retaining the native MySQL code and statement line.
     #[error("MySQL catalog: {text}")]
     Server {
         /// Server or transport diagnostic.
@@ -51,22 +49,15 @@ pub enum Error {
     /// SHOW CREATE uses double quotes in this mode instead of the required backticks.
     #[error("Disable ANSI_QUOTES before scripting MySQL DDL")]
     AnsiQuotes,
-    /// This kind does not offer the requested operation.
     #[error("{operation} is not offered for {kind:?}")]
     Unsupported {
         /// Requested child list or script form.
         operation: &'static str,
-        /// Object kind without this operation.
         kind: Kind,
     },
     /// The search connector opened a different database than requested.
     #[error("Connector opened {actual} instead of {requested}")]
-    Database {
-        /// Database requested from the connector.
-        requested: String,
-        /// Database actually opened.
-        actual: String,
-    },
+    Database { requested: String, actual: String },
 }
 
 /// Lists visible user databases in binary name order, excluding MySQL's four system databases.
@@ -214,9 +205,8 @@ where
     Ok(report)
 }
 
-/// CREATE is available for tables, views, routines and indexes; ALTER for tables and views.
-/// Routine bodies cannot be replaced by MySQL ALTER, so no destructive drop/recreate is offered.
-/// SELECT is available for tables and views only; synthetic schemas have no script forms.
+/// CREATE is available for tables, views, routines and indexes; ALTER for tables and views. SELECT
+/// is available for tables and views only; synthetic schemas have no script forms.
 pub fn supports(kind: Kind, form: Script) -> bool {
     match form {
         Script::Create => matches!(

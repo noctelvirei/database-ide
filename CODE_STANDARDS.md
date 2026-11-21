@@ -31,17 +31,18 @@ The product decisions are in [docs/spec.md](docs/spec.md) and the vocabulary in 
 - API Guidelines naming; public types implement `Debug`.
 - Each module returns its own `thiserror` error enum. Errors the user can act on (bad credentials, server unreachable, syntax error with a line number) carry what the UI needs to say so. `unwrap`/`expect` only in tests, or with an `expect` message stating the invariant.
 - `unsafe` is denied workspace-wide. FFI modules (Windows SSPI in the forks) allow it locally with a `// SAFETY:` comment on each block.
-- Every public item gets an interface comment saying what callers can't see from the signature: units, bounds, ordering, side effects, errors.
+- An item gets an interface comment only when it says what callers can't see from the name and signature: units, bounds, ordering, side effects, errors. See Comments.
 - Root `Cargo.toml` lints: `[workspace.lints.rust] unsafe_code = "deny"`; `[workspace.lints.clippy] all = { level = "warn", priority = -1 }`, `pub_use = "deny"`, `mod_module_files = "deny"`, `undocumented_unsafe_blocks = "deny"`. Each member sets `edition.workspace = true` and `[lints] workspace = true`.
 
 ## Comments
 
-This repository's rule replaces any shared guideline that asks for comments inside function bodies or for `shortcut:` comments.
+Only good comments stay in the code. This replaces any shared guideline that asks for an interface comment on every item, for comments inside function bodies, or for `shortcut:` comments.
 
-- Doc comments (`///`, `//!`) are the only comments in Rust code, plus a `// SAFETY:` comment on each `unsafe` block.
-- A non-obvious choice, invariant or trade-off goes in an ADR in `docs/adr/`, naming the code it governs.
+- A comment earns its place when it tells a reader what the code can't: a doc comment (`///`, `//!`) giving behaviour, units, bounds, ordering, invariants, side effects or errors that the name and signature don't show; a doctest; or a `// SAFETY:` comment on each `unsafe` block.
+- A comment that repeats the code, or no longer matches it, is deleted.
+- A non-obvious implementation choice, invariant or trade-off goes in `docs/adr/`, naming the code it governs. ADRs 0002 to 0005 hold these rules by source file.
 - A workaround, shortcut or missing piece goes in the tracker as a ticket with acceptance criteria.
-- `node scripts/check-rust-layout.mjs` enforces this with `scripts/comment-allowance.json`, the count of plain comments each file still has from before the rule. A file not listed allows none. The check fails when a file has more plain comments than allowed, and also when it has fewer, so each removal lowers the allowance and nothing grows back.
+- `node scripts/check-rust-layout.mjs` enforces this with `scripts/comment-allowance.json`, the number of comment lines (doc comments included, `// SAFETY:` excepted) each file may hold. A file not listed allows none. The check fails when a file has more comment lines than allowed, and also when it has fewer, so each removal lowers the allowance. A new comment that passes the first rule raises its file's allowance in the same change, where review sees it.
 
 ## Public repository
 
@@ -95,4 +96,6 @@ Reviewed 2026-11-16:
 - Driver research: [SQL Server](https://github.com/noctelvirei/database-ide/issues/4), [PostgreSQL and MySQL](https://github.com/noctelvirei/database-ide/issues/5), [PostgreSQL domain sign-in](https://github.com/noctelvirei/database-ide/issues/15)
 - Toolkit and plan viewer research: [#3](https://github.com/noctelvirei/database-ide/issues/3), [#6](https://github.com/noctelvirei/database-ide/issues/6)
 
-No code exists yet, so there are no known violations.
+The Comments section departs on purpose from the API Guidelines' advice to document every public item: a doc comment that only restates a name is deleted.
+
+Known violations: the two plain comments in the test servers' `Drop for Server` impls (`crates/test-servers/src/mysql.rs` and `postgres.rs`) stay until [DAT-82](https://github.com/noctelvirei/database-ide/issues/66), because removing them needs a code change Clippy asks for.

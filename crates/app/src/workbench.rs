@@ -1,12 +1,6 @@
 //! The main window's root view: layout C "Workbench" from the spec. Query tabs and the
 //! object explorer on the left, the active tab's editor with its messages strip and the
 //! results in the middle, the inspector on the right.
-//!
-//! U1 built the frame: the panes, moving focus between them, and every key in the keymap.
-//! U2 put the saved connections in the explorer (`explorer.rs`); U3 the query tabs
-//! (`query_tab.rs`) and the messages strip (`messages.rs`); U7 the plans (`results/plan.rs`).
-//! Actions whose feature is not built yet say so in the messages strip. U10 kept the tabs,
-//! files and history (`workbench/files.rs`).
 
 mod files;
 
@@ -80,7 +74,6 @@ impl Pane {
 /// What a user can see of the workbench, recorded after each `--ui-script` step.
 #[derive(Debug, Serialize)]
 pub struct VisibleState {
-    /// The pane holding keyboard focus, if any.
     pub focused_pane: Option<Pane>,
     /// The last workbench action a key or click triggered, by its action name.
     pub last_action: Option<&'static str>,
@@ -119,7 +112,6 @@ pub struct Workbench {
     /// Never empty: the app starts with one tab and tabs don't close yet.
     tabs: Vec<Entity<QueryTab>>,
     active: usize,
-    /// The number the next tab's title gets.
     next_tab_number: u32,
     runtime: Runtime,
     explorer: Entity<Explorer>,
@@ -127,7 +119,6 @@ pub struct Workbench {
     /// Focus handles for the panes that don't own one; the editor and explorer do.
     pane_focus: [FocusHandle; 6],
     results_visible: bool,
-    /// The inspector value's scroll position.
     inspector_scroll: ScrollHandle,
     last_action: Option<&'static str>,
     /// True while Ctrl+O asks for a file or reads it, or the history loads.
@@ -216,7 +207,6 @@ impl Workbench {
         &self.tabs[self.active]
     }
 
-    /// The title the next new tab gets.
     fn next_title(&mut self) -> SharedString {
         self.next_tab_number += 1;
         format!("Query {}", self.next_tab_number - 1).into()
@@ -359,7 +349,6 @@ impl Workbench {
         cx.notify();
     }
 
-    /// Records an action whose feature a later ticket builds.
     fn not_built(&mut self, name: &'static str, cx: &mut Context<Self>) {
         self.last_action = Some(name);
         self.note(format!("{name} is not built yet."), cx);
@@ -574,9 +563,7 @@ impl Workbench {
         self.pane(Pane::QueryTabs, focused, cx).children(rows)
     }
 
-    /// Run and Stop for the active tab, and a run to file's progress. Stop is the way to
-    /// cancel from a real keyboard on Windows, where gpui doesn't pass Alt+Break through
-    /// (keymap.rs).
+    /// Run and Stop for the active tab, and a run to file's progress.
     fn run_bar(&self, cx: &mut Context<Self>) -> gpui::Div {
         let tab = self.active_tab().read(cx);
         let running = tab.is_running();

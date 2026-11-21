@@ -209,7 +209,6 @@ struct InheritedStringType {
     binary: Option<usize>,
 }
 
-/// Finds a string type at `start` that inherits the database charset, if there is one.
 fn inherited_string_type(
     tokens: &[TokenWithSpan],
     start: usize,
@@ -291,7 +290,6 @@ fn inherited_string_type(
     }))
 }
 
-/// Skips a parenthesized type length, value list or routine parameter list.
 fn parenthesis_end(tokens: &[TokenWithSpan], open: usize) -> Result<usize, Error> {
     let mut depth = 0;
     for (i, token) in tokens.iter().enumerate().skip(open) {

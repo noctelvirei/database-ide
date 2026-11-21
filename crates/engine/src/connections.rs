@@ -13,7 +13,6 @@ pub mod connection_string;
 pub mod credentials;
 pub mod regsrvr;
 
-/// Failures reading, validating, editing or saving a connections tree.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     /// The filesystem refused an operation; the original file is retained on failed saves.
@@ -25,7 +24,6 @@ pub enum Error {
     /// An ID, parent, address or name violates the saved-tree contract.
     #[error("invalid connections tree: {0}")]
     Invalid(&'static str),
-    /// The requested connection or folder does not exist.
     #[error("connection or folder not found")]
     NotFound,
     /// No app-data location can be determined from the environment.
@@ -39,7 +37,6 @@ pub enum Error {
 pub enum SignInMethod {
     /// A database login whose password may be kept in Credential Manager.
     Password,
-    /// The Windows account running the application.
     Windows,
     /// A database login that never stores its password.
     AskEachTime,
@@ -49,7 +46,6 @@ pub enum SignInMethod {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TlsMode {
-    /// Require an encrypted connection.
     Mandatory,
     /// Negotiate encryption when the server supports it.
     Optional,
@@ -80,7 +76,6 @@ pub struct Connection {
     pub database: Option<String>,
     /// A UI colour string; absent means inherit from the nearest folder.
     pub colour: Option<String>,
-    /// Whether to require TLS; certificate trust is configured separately.
     pub tls: TlsMode,
     /// Accept a certificate without validating its chain or hostname.
     pub trust_server_certificate: bool,
@@ -142,7 +137,6 @@ pub struct SavedConnection {
     pub id: String,
     /// Containing folder ID; absent at the tree root.
     pub parent: Option<String>,
-    /// Password-free server details.
     pub connection: Connection,
 }
 
@@ -388,7 +382,7 @@ impl Connections {
         Ok(deletions)
     }
 
-    /// Resolve both settings in one call. Each setting uses its nearest explicit ancestor independently.
+    /// Each setting uses its nearest explicit ancestor independently.
     pub fn effective_settings(&self, id: &str) -> Result<EffectiveSettings<'_>, Error> {
         let saved = self
             .connections

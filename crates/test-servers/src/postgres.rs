@@ -31,7 +31,6 @@ pub enum Error {
     /// An external program failed; includes its output but never its environment.
     #[error("{program} failed: {output}")]
     Command {
-        /// Program whose exit status was unsuccessful.
         program: &'static str,
         /// Exit status and stdout/stderr diagnostics.
         output: String,
@@ -43,10 +42,8 @@ pub enum Error {
 
 struct Server {
     bin: PathBuf,
-    /// Taken only when shutdown fails, preserving a possibly live server's files.
     folder: Option<TempDir>,
     port: u16,
-    /// Shared by its databases; never included in Debug output.
     password: String,
 }
 
@@ -177,7 +174,6 @@ impl Server {
             .path()
     }
 
-    /// Keeps harness administration on SCRAM and optionally enables loopback SSPI for other roles.
     fn start(sspi: bool) -> Result<Self, Error> {
         let bin = std::env::var_os("DBIDE_PG_BIN")
             .filter(|value| !value.is_empty())
@@ -270,7 +266,6 @@ impl Server {
         Ok(server)
     }
 
-    /// Ignores psql startup files and inherited connection overrides.
     fn psql_command(&self, database: &str) -> Command {
         let mut command = Command::new(binary(&self.bin, "psql"));
         command
@@ -332,7 +327,6 @@ fn binary(bin: &Path, name: &str) -> PathBuf {
     bin.join(format!("{name}{}", std::env::consts::EXE_SUFFIX))
 }
 
-/// Captures diagnostics without formatting command arguments or credentials.
 fn run(program: &'static str, command: &mut Command) -> Result<Output, Error> {
     let output = command.output()?;
     if !output.status.success() {

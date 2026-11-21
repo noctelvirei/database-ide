@@ -14,14 +14,10 @@ pub mod estimates;
 mod fallback;
 mod literals;
 
-/// The database product whose SQL syntax the batch uses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Engine {
-    /// Microsoft SQL Server, using T-SQL syntax.
     SqlServer,
-    /// PostgreSQL, including its quoted and dollar-quoted literals.
     PostgreSql,
-    /// MySQL, including backtick-quoted identifiers.
     MySql,
 }
 
@@ -34,26 +30,22 @@ pub enum DangerKind {
     Delete,
     /// A DROP of any object.
     Drop,
-    /// A TRUNCATE of a table.
     Truncate,
     /// An ALTER TABLE that drops a column.
     DropColumn,
     /// A MERGE that deletes rows not matched by the source.
     MergeDeleteBySource,
-    /// A RESTORE DATABASE operation.
     RestoreDatabase,
     /// An ALTER DATABASE that sets OFFLINE, SINGLE_USER or EMERGENCY.
     AlterDatabase,
     /// A DBCC repair that permits data loss.
     RepairAllowDataLoss,
-    /// A SHUTDOWN of the server.
     Shutdown,
 }
 
 /// One dangerous statement; findings are returned in source order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DangerousStatement {
-    /// The operation requiring confirmation.
     pub kind: DangerKind,
     /// A plain explanation suitable for display without formatting SQL.
     pub reason: &'static str,

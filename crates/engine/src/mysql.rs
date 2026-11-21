@@ -73,7 +73,6 @@ enum Work {
 
 struct DatabaseChanges {
     statements: Vec<diagnostics::Statement>,
-    /// Immutable slots let current_database return &str while the worker records USE.
     names: Vec<OnceLock<String>>,
     handled: AtomicBool,
 }

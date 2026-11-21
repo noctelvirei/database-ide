@@ -17,23 +17,17 @@ pub mod postgres;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Kind {
-    /// A database on the connected server.
     Database,
-    /// A namespace in one database.
     Schema,
     /// A table, including partitioned tables.
     Table,
-    /// A query-backed view.
     View,
-    /// A stored view result.
     MaterializedView,
     /// A callable function; overloads have distinct identities.
     Function,
     /// A callable procedure; overloads have distinct identities.
     Procedure,
-    /// A number generator.
     Sequence,
-    /// An index belonging to a relation.
     Index,
 }
 
@@ -73,7 +67,6 @@ pub enum Identity {
     ByDefault,
 }
 
-/// A computed column's expression and persistence.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct Generated {
     /// Server SQL expression, without GENERATED syntax.
@@ -89,7 +82,6 @@ pub struct Column {
     pub name: String,
     /// Displayable server type, including length or precision modifiers.
     pub type_name: String,
-    /// Whether the declaration permits NULL.
     pub nullable: bool,
     /// Server SQL expression; absent for identity and generated columns.
     pub default: Option<String>,
@@ -155,15 +147,11 @@ impl AutocompleteCatalog {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ConstraintKind {
-    /// The row's primary identity.
     PrimaryKey,
     /// A uniqueness rule, distinct from a standalone unique index.
     Unique,
-    /// A reference to another table's key.
     ForeignKey,
-    /// A boolean rule checked for each row.
     Check,
-    /// A rule excluding conflicting index entries.
     Exclusion,
 }
 
@@ -172,7 +160,6 @@ pub enum ConstraintKind {
 pub struct Constraint {
     /// Unquoted constraint name.
     pub name: String,
-    /// Rule category for the explorer.
     pub kind: ConstraintKind,
     /// Server SQL, without the CONSTRAINT name prefix.
     pub definition: String,
@@ -185,7 +172,6 @@ pub struct Index {
     pub object: Object,
     /// Key columns or SQL expressions, followed by included columns, in index order.
     pub columns: Vec<String>,
-    /// Whether key values must be unique.
     pub unique: bool,
     /// Server access method, such as btree.
     pub method: String,
@@ -220,7 +206,6 @@ pub struct Search {
 /// One database that refused a connection or failed during catalog search.
 #[derive(Debug)]
 pub struct SkippedDatabase {
-    /// Database that could not be searched.
     pub database: String,
     /// Connector or catalog diagnostic for display.
     pub reason: String,

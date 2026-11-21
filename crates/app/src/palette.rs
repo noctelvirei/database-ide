@@ -16,7 +16,6 @@ pub const CHOICES: [(&str, Option<&str>); 9] = [
     ("Grey", Some("#69797e")),
 ];
 
-/// The choice for a saved colour.
 pub fn known(colour: Option<&str>) -> Option<&'static str> {
     CHOICES
         .iter()

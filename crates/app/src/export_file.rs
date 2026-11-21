@@ -9,7 +9,6 @@ use dbide_engine::export::{self, FileReport, Format};
 use dbide_engine::session::Column;
 use dbide_engine::spill::Reader;
 
-/// The name the save prompt suggests; CSV is the format most people want.
 pub const SUGGESTED_NAME: &str = "results.csv";
 
 /// The format for saving the result set `columns` to `path`: `.csv`, `.xlsx`, or `.sql` for
@@ -45,7 +44,6 @@ pub fn run_format(path: &Path) -> Result<Format, String> {
     }
 }
 
-/// `path`'s extension in lower case.
 fn extension(path: &Path) -> Option<String> {
     path.extension()
         .and_then(|e| e.to_str())
@@ -59,7 +57,6 @@ fn shares_base_table(columns: &[Column]) -> bool {
     first.is_some() && columns.iter().all(|c| c.base_table.as_deref() == first)
 }
 
-/// `dir/name.ext` gives `name`.
 fn file_stem(path: &Path) -> String {
     path.file_stem()
         .unwrap_or_default()

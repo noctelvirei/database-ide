@@ -81,7 +81,6 @@ enum Input {
     Until(String),
 }
 
-/// A script read from disk, ready to play.
 #[derive(Debug)]
 pub struct UiScript {
     steps: Vec<Step>,
@@ -241,9 +240,7 @@ fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
     PathBuf::from(name)
 }
 
-/// How long one `idle`, `running` or `until` input waits. Two million-row saves and a million-row run
-/// take about 30 s on a loaded machine, so this leaves room for slower ones; the whole
-/// script still has the test harness's own deadline.
+/// How long one `idle`, `running` or `until` input waits.
 const WAIT_LIMIT: Duration = Duration::from_secs(100);
 
 /// Polls `done` every 100 ms until it holds or the window has gone. Panics, ending the

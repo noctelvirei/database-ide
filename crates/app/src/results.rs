@@ -103,7 +103,6 @@ pub struct Results {
     /// An earlier run's spill files that a copy or save still reads; deleted when the last
     /// read ends.
     retired: Vec<Store>,
-    /// The stacked grids' scroll position.
     scroll: ScrollHandle,
     focus_handle: FocusHandle,
 }
@@ -149,7 +148,6 @@ impl Results {
         cx.notify();
     }
 
-    /// Adds a grid for a result set that has just started.
     /// Adds a result set's grid. `engine` is the connection's, for saving it as INSERTs.
     pub fn add(
         &mut self,
@@ -200,7 +198,6 @@ impl Results {
         cx.notify();
     }
 
-    /// The grids and plans, together.
     fn sections(&self) -> usize {
         self.grids.len() + self.plans.len()
     }
@@ -230,7 +227,6 @@ impl Results {
         cx.notify();
     }
 
-    /// The focused section's plan, when it is one.
     fn focused_plan(&self) -> Option<&PlanView> {
         self.plans.get(self.focused.checked_sub(self.grids.len())?)
     }
@@ -316,7 +312,6 @@ impl Results {
             .collect()
     }
 
-    /// The plans, in order.
     pub fn plan_state(&self) -> Vec<PlanState> {
         self.plans
             .iter()
@@ -500,7 +495,6 @@ impl Results {
         cx.notify();
     }
 
-    /// Moves the focused plan's selected operator.
     fn select_operator(&mut self, step: Step, cx: &mut Context<Self>) {
         if let Some(ix) = self.focused.checked_sub(self.grids.len())
             && let Some(plan) = self.plans.get_mut(ix)

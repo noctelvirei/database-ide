@@ -33,7 +33,6 @@ pub enum Error {
     /// An external program failed, retaining its output without credentials.
     #[error("{program} failed: {output}")]
     Command {
-        /// Program whose exit status was unsuccessful.
         program: &'static str,
         /// Exit status and stdout/stderr diagnostics.
         output: String,

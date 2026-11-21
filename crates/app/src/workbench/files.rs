@@ -60,7 +60,6 @@ impl Workbench {
         self.add_tab(tab, window, cx);
     }
 
-    /// What a tab asks of the workbench.
     pub(super) fn on_tab_event(
         &mut self,
         tab: &Entity<QueryTab>,

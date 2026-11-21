@@ -14,10 +14,8 @@ use crate::open_tabs::SavedTab;
 use crate::runtime::{Job, Runtime};
 use crate::sql_file::{self, Encoding};
 
-/// The name the save prompt suggests for a tab with no file.
 const SUGGESTED_NAME: &str = "Query.sql";
 
-/// The `.sql` file a tab is tied to.
 pub struct TabFile {
     pub path: PathBuf,
     pub encoding: Encoding,
@@ -83,7 +81,6 @@ impl QueryTab {
         }
     }
 
-    /// The file the tab is tied to, if any.
     pub fn file_path(&self) -> Option<&Path> {
         self.file.as_ref().map(|f| f.path.as_path())
     }
@@ -150,7 +147,6 @@ impl QueryTab {
         cx.notify();
     }
 
-    /// Writes the text to `path`; a `.sql` file is small, so on the UI thread.
     fn write_file(&mut self, path: PathBuf, encoding: Encoding, cx: &mut Context<Self>) {
         let text = self.editor.read(cx).value().to_string();
         match sql_file::write(&path, &text, encoding) {
@@ -230,7 +226,6 @@ impl QueryTab {
         });
     }
 
-    /// Notes what `event` says about the run's outcome.
     pub(super) fn note_event(&mut self, event: &Event) {
         let Some(entry) = &mut self.entry else { return };
         match (event, &mut entry.outcome) {

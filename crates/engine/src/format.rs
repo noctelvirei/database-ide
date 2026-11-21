@@ -72,8 +72,6 @@ fn format_script(text: &str) -> Result<String, Error> {
     Ok(output)
 }
 
-/// Copies the nonblank lines of the text between two batches (its `GO` lines) unchanged,
-/// each on a line of its own.
 fn push_separator_lines(output: &mut String, between: &str) {
     for line in between.lines().filter(|line| !line.trim().is_empty()) {
         newline(output, 1);
@@ -135,7 +133,6 @@ fn has_unicode_escaped_identifier(tokens: &[Lexeme<'_>]) -> bool {
 struct Lexeme<'a> {
     token: Token,
     raw: &'a str,
-    /// Original whitespace between this token and the previous significant token.
     gap: &'a str,
     keyword: Option<&'static str>,
 }
@@ -195,7 +192,6 @@ impl Lexeme<'_> {
     }
 }
 
-/// Deliberately excludes contextual words and type/function names, even if sqlparser calls them keywords.
 const KEYWORDS: &[&str] = &[
     "SELECT",
     "FROM",
@@ -314,9 +310,8 @@ fn has_newline(text: &str) -> bool {
     text.contains(['\r', '\n'])
 }
 
-/// For a string literal that follows another one with only comments between them, whether
-/// a line break separates the two. PostgreSQL joins such literals only across a line break,
-/// so this must survive formatting. `None` when `index` doesn't continue a literal.
+/// For a string literal that follows another one with only comments between them, whether a line
+/// break separates the two. `None` when `index` doesn't continue a literal.
 fn literal_continues_on_new_line(tokens: &[Lexeme<'_>], index: usize) -> Option<bool> {
     if !tokens[index].is_string() {
         return None;
@@ -443,12 +438,9 @@ fn inline(tokens: &[Lexeme<'_>]) -> String {
 
 struct Parenthesis {
     subquery: bool,
-    /// Enclosing query's clause indentation, in four-space levels.
     base: usize,
-    /// Enclosing item's indentation, in four-space levels.
     indent: usize,
     clause: Option<&'static str>,
-    /// Parenthesis nesting at which commas and clauses belong to the enclosing query.
     item_depth: usize,
 }
 

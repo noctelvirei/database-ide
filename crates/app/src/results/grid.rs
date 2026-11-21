@@ -52,7 +52,6 @@ impl Page {
     }
 }
 
-/// The table's view of one result set.
 pub struct Grid {
     reader: Reader,
     page: Option<Page>,
@@ -63,8 +62,6 @@ pub struct Grid {
     /// True while the grid itself moves the table's selection to grow the block, so the
     /// selection event that follows keeps the anchor.
     extending: bool,
-    /// The table's selection, kept here because cells draw inside the table's update, where
-    /// the table's own selection can't be read.
     selection: TableSelection,
     /// The selected cell and its whole value, kept apart from the page so the inspector
     /// still shows it once the grid scrolls away.
@@ -103,7 +100,6 @@ impl Grid {
         self.reader.is_complete().unwrap_or(false) || self.lost_rows() || self.failure.is_some()
     }
 
-    /// Why the grid couldn't read its rows, if it couldn't.
     pub fn failure(&self) -> Option<&str> {
         self.failure.as_deref()
     }
@@ -210,7 +206,6 @@ impl Grid {
         self.extending = true;
     }
 
-    /// Keeps `anchor` as the block's fixed corner, for Ctrl+A and Shift+Space.
     pub fn set_anchor(&mut self, anchor: (usize, usize)) {
         self.anchor = Some(anchor);
         self.extending = true;

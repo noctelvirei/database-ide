@@ -7,7 +7,6 @@ use crate::danger::Engine;
 use crate::session::{Column, Value};
 use crate::sql::{identifier, literal};
 
-/// A SQL export that could not be represented or written.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     /// No explicit table and no unambiguous common base table.
@@ -19,7 +18,6 @@ pub enum Error {
     /// SQL Server/PostgreSQL text cannot contain NUL, or a numeric value is not SQL syntax.
     #[error("Value cannot be represented as a SQL literal")]
     Literal,
-    /// Writing or flushing failed.
     #[error("INSERT file I/O failed: {0}")]
     Io(#[from] std::io::Error),
 }

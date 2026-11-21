@@ -57,10 +57,8 @@ pub enum RunUpdate {
     },
 }
 
-/// What a run asks of the server.
 #[derive(Clone, Debug)]
 pub enum Job {
-    /// Runs the batch for its results.
     Run,
     /// Returns the batch's plans: estimated without running it, or actual by running it
     /// (docs/spec.md, "Plans").
@@ -83,9 +81,7 @@ pub enum Explore {
     Databases,
     /// The tables, views, procedures and functions in every user schema.
     Objects,
-    /// A table's indexes.
     Indexes(Object),
-    /// An object's script in `form`, for a new query tab.
     Script(Object, Script),
     /// Objects named like `search.name` in every user database, each searched through its own
     /// short-lived session opened from `details` with `password`. `generation` comes back
@@ -107,7 +103,6 @@ pub enum Explored {
     Search(SearchReport),
 }
 
-/// The object kinds the explorer lists under a database.
 const LISTED_KINDS: [Kind; 5] = [
     Kind::Table,
     Kind::View,
@@ -128,7 +123,6 @@ macro_rules! catalog {
     };
 }
 
-/// Runs one explorer call on `session`.
 async fn explore(
     session: &mut dyn Session,
     engine: Engine,
@@ -220,7 +214,6 @@ async fn search_all(
 const RUN_UPDATES_BUFFERED: usize = 64;
 
 impl Runtime {
-    /// Two worker threads: connecting and streaming results are I/O-bound.
     pub fn new() -> std::io::Result<Self> {
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
@@ -406,7 +399,6 @@ impl Runtime {
         }
     }
 
-    /// Makes one explorer catalog call on `session`, with the session back.
     pub fn explore(
         &self,
         session: Box<dyn Session>,
@@ -479,7 +471,6 @@ impl Results {
         Some(spill_error(&error))
     }
 
-    /// Completes the last result set and hands every store over.
     fn finish(mut self) -> Vec<Store> {
         self.complete_current();
         self.stores
@@ -492,8 +483,6 @@ impl Results {
     }
 }
 
-/// Spill reads and writes block on the disk; this lets the runtime move its other tasks
-/// to another worker meanwhile.
 fn blocking<T>(work: impl FnOnce() -> T) -> T {
     tokio::task::block_in_place(work)
 }

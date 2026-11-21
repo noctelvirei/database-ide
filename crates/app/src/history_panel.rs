@@ -20,7 +20,6 @@ use crate::history::{self, Entry};
 /// The rows shown at most; the search narrows a longer history.
 const SHOWN: usize = 200;
 
-/// The open panel.
 pub struct HistoryPanel {
     input: Entity<InputState>,
     entries: Rc<Vec<Entry>>,
@@ -143,7 +142,6 @@ impl HistoryPanel {
         }
     }
 
-    /// What the panel shows now.
     pub fn state(&self, cx: &gpui::App) -> HistoryState {
         let typed = self.input.read(cx).value().to_string();
         let matches: Vec<String> = history::search(&self.entries, &typed)

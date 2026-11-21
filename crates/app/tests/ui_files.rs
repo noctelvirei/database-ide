@@ -15,7 +15,6 @@ use passwords::ForgetPasswords;
 use serde_json::{Value, json};
 use support::{run_script, state};
 
-/// Plays `steps` in the app on `appdata`, then quits it.
 fn play(dir: &Path, appdata: &Path, name: &str, steps: Value) -> Vec<Value> {
     let script = dir.join(format!("{name}.json"));
     std::fs::write(&script, steps.to_string()).unwrap();

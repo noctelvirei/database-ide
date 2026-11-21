@@ -12,13 +12,11 @@ use super::{Connections, SignInMethod, connection_string};
 /// Import failures omit XML contents, which may contain encrypted or plaintext passwords.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    /// The explicit import file could not be read.
     #[error("registered servers file: {0}")]
     Io(#[from] std::io::Error),
     /// The document has invalid encoding, XML or SFC hierarchy.
     #[error("invalid Registered Servers document")]
     Invalid,
-    /// A registered server has a malformed connection string.
     #[error(transparent)]
     ConnectionString(#[from] connection_string::Error),
     /// A name or connection violates the saved-tree contract.

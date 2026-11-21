@@ -9,17 +9,10 @@ use crate::spill::Reader;
 pub enum Error {
     /// Data row count exceeds the bound, before reading any rows.
     #[error("Clipboard row limit exceeded ({limit} rows)")]
-    Rows {
-        /// Maximum data rows allowed.
-        limit: usize,
-    },
+    Rows { limit: usize },
     /// UTF-8 output, including headers and quoting, exceeds the bound.
     #[error("Clipboard byte limit exceeded ({limit} bytes)")]
-    Bytes {
-        /// Maximum encoded bytes allowed.
-        limit: usize,
-    },
-    /// A spill read failed.
+    Bytes { limit: usize },
     #[error(transparent)]
     Spill(#[from] crate::spill::Error),
 }

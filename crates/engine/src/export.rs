@@ -28,10 +28,7 @@ pub const PAGE_ROWS: usize = 256;
 #[derive(Debug, Clone)]
 pub enum Format {
     /// RFC 4180 records, with NULL represented by an empty field.
-    Csv {
-        /// Whether to prefix UTF-8 output with a byte-order mark.
-        bom: bool,
-    },
+    Csv { bom: bool },
     /// Constant-memory workbook, repeating headers on each overflow sheet. Integers and
     /// decimals beyond 15 significant digits or Excel's numeric range stay as text, as do
     /// floats outside Excel's numeric range, out-of-range dates and offset-bearing times/timestamps.
@@ -59,16 +56,12 @@ pub enum Error {
     /// Opening, flushing or publishing a file failed.
     #[error("Export file I/O failed: {0}")]
     Io(#[from] std::io::Error),
-    /// The result store was unavailable.
     #[error(transparent)]
     Spill(#[from] crate::spill::Error),
-    /// Clipboard output exceeded a caller's bound.
     #[error(transparent)]
     Clipboard(#[from] clipboard::Error),
-    /// CSV encoding failed.
     #[error(transparent)]
     Csv(#[from] csv::Error),
-    /// Workbook encoding failed.
     #[error(transparent)]
     Xlsx(#[from] xlsx::Error),
     /// SQL values or the target table could not be represented safely.
@@ -196,18 +189,16 @@ pub fn write(reader: &Reader, path: &Path, format: &Format) -> Result<FileReport
     output.finish(true)
 }
 
-/// Consumes a Run directly, without a grid or spill store. `rows.csv` produces
-/// `rows-1.csv`, `rows-2.csv`, etc., even for a single result set. Messages, row counts,
-/// plans, errors and Done are handed to `on_event` in stream order, before polling the
-/// next event; already delivered events remain available if a local error ends the export.
-/// Result-set headers and rows go only to files. Any Error marks the active and subsequent
-/// files partial; cancellation stops further rows and finalizes the active `.partial` file.
-/// Local errors return Err and leave `.partial` files. Server errors go to `on_event`
-/// without failing the report.
-/// `rows_written` resets to zero when first polled and counts data rows accepted by the
-/// encoders across all files, excluding headers; it does not guarantee flushed output.
-/// A borrow lets callers share an `Arc<AtomicU64>` with a polling thread without transferring
-/// ownership. Poll with relaxed ordering; this counter does not signal run completion.
+/// Consumes a Run directly, without a grid or spill store. `rows.csv` produces `rows-1.csv`,
+/// `rows-2.csv`, etc., even for a single result set. Messages, row counts, plans, errors and Done
+/// are handed to `on_event` in stream order, before polling the next event; already delivered
+/// events remain available if a local error ends the export. Result-set headers and rows go only to
+/// files. Any Error marks the active and subsequent files partial; cancellation stops further rows
+/// and finalizes the active `.partial` file. Local errors return Err and leave `.partial` files.
+/// Server errors go to `on_event` without failing the report. `rows_written` resets to zero when
+/// first polled and counts data rows accepted by the encoders across all files, excluding headers;
+/// it does not guarantee flushed output. Poll with relaxed ordering; this counter does not signal
+/// run completion.
 pub async fn run_to_file(
     mut run: Run<'_>,
     path: &Path,
