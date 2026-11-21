@@ -18,7 +18,6 @@ use futures::{Stream, StreamExt};
 use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 
-/// Text representations validated without introducing a date/time dependency.
 pub mod temporal;
 
 /// The action a caller can offer after connection establishment fails.
@@ -26,7 +25,6 @@ pub mod temporal;
 pub enum ConnectErrorKind {
     /// Ask for a different database user name or password.
     BadCredentials,
-    /// The current Windows account could not sign in.
     WindowsSignInFailed,
     /// Check the address, server availability or network route.
     Unreachable,
@@ -195,27 +193,20 @@ pub async fn connect(
 /// A coarse formatting and alignment hint, independent of the server's type spelling.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TypeCategory {
-    /// Boolean values.
     Bool,
     /// Signed or unsigned whole numbers.
     Integer,
     /// Exact base-ten numbers.
     Decimal,
-    /// Approximate floating-point numbers.
     Float,
-    /// Character strings.
     Text,
-    /// Binary strings.
     Bytes,
-    /// Calendar dates.
     Date,
     /// Clock times, optionally carrying an offset.
     Time,
     /// Dates and times, optionally carrying an offset.
     Timestamp,
-    /// UUIDs.
     Uuid,
-    /// JSON documents.
     Json,
     /// A type whose server text should be displayed unchanged.
     Other,
@@ -228,7 +219,6 @@ pub struct Column {
     pub name: String,
     /// The server's engine-specific type name, for display rather than parsing.
     pub type_name: String,
-    /// The UI's engine-neutral formatting hint.
     pub category: TypeCategory,
     /// Whether NULL is possible; None means the server did not report it.
     pub nullable: Option<bool>,
@@ -243,7 +233,6 @@ pub struct Column {
 pub enum Value {
     /// SQL NULL, independent of the column's declared type.
     Null,
-    /// A logical value.
     Bool(bool),
     /// A signed integer, including the full BIGINT range.
     Integer(i64),
@@ -289,11 +278,9 @@ pub enum Severity {
 /// The raw plan encoding; parsing is separate from running SQL.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PlanFormat {
-    /// SQL Server showplan XML.
     ShowplanXml,
     /// PostgreSQL EXPLAIN with FORMAT JSON.
     ExplainJson,
-    /// MySQL iterator EXPLAIN JSON (explain_json_format_version=2), with optional ANALYZE.
     MySqlJson,
 }
 
@@ -302,17 +289,13 @@ pub enum PlanFormat {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Event {
     /// Starts a result set, including one that subsequently returns no rows.
-    ResultSetStarted {
-        /// Column metadata in result order.
-        columns: Vec<Column>,
-    },
+    ResultSetStarted { columns: Vec<Column> },
     /// The next bounded batch of complete rows; each row has one value per column.
     Rows(Vec<Vec<Value>>),
     /// Server output in its position among results and statement counts.
     Message {
         /// Text ready for display.
         text: String,
-        /// Display severity or the server's numeric severity.
         severity: Severity,
         /// One-based line in the submitted batch, when reported.
         line: Option<NonZeroU64>,
@@ -323,7 +306,6 @@ pub enum Event {
     Plan {
         /// Unmodified plan payload.
         payload: String,
-        /// Encoding used by the payload.
         format: PlanFormat,
     },
     /// A run error; later statements may still return events.
@@ -347,7 +329,6 @@ pub enum Event {
 pub enum PlanMode {
     /// Ask the optimizer without executing the statement.
     Estimated,
-    /// Execute for runtime counters; engines roll back statements that can change data.
     Actual,
 }
 

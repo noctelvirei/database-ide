@@ -5,7 +5,6 @@ use mssql_tds::connection::tds_client::TdsClient;
 use mssql_tds::error::Error as TdsError;
 use std::time::Duration;
 
-/// DDL can exceed 30 seconds under concurrent load; allow two minutes per query and drain.
 pub const QUERY_TIMEOUT: Duration = Duration::from_secs(120);
 const DIAGNOSTIC_TIMEOUT: Duration = Duration::from_secs(15);
 const CLOSE_TIMEOUT: Duration = Duration::from_secs(15);
@@ -41,7 +40,6 @@ pub(super) async fn query(
     query_with_timeout(client, sql, operation, QUERY_TIMEOUT).await
 }
 
-/// Application lock waits have a separate server budget; allow that result to arrive first.
 pub(super) async fn query_with_timeout(
     client: &mut TdsClient,
     sql: &str,
@@ -73,7 +71,6 @@ pub(super) async fn query_with_timeout(
     }
 }
 
-/// Closing TLS must not retain the session-owned DDL lock indefinitely.
 pub(super) async fn close(client: &mut TdsClient) -> Result<(), Error> {
     tokio::time::timeout(CLOSE_TIMEOUT, client.close_connection())
         .await

@@ -1,5 +1,3 @@
-//! SQL quoting shared by exports and grid Save scripts.
-
 use crate::danger::Engine;
 use crate::session::Value;
 
@@ -33,7 +31,7 @@ pub(crate) fn qualified_identifier(text: &str) -> Result<Vec<String>, Error> {
 }
 
 /// Writes SQL Server's ` COLLATE <name>` clause, or None when the catalog name isn't a plain
-/// collation name. COLLATE takes the name bare; a bracketed name is a syntax error.
+/// collation name.
 pub(crate) fn mssql_collate(collation: &str) -> Option<String> {
     let plain = !collation.is_empty()
         && collation

@@ -27,7 +27,6 @@ const TABLES: [&str; 2] = [
 const JOIN: &str =
     "SELECT f.name, c.id FROM fruit f JOIN crates c ON c.fruit_id = f.id WHERE f.id < 50";
 
-/// The test's plans, operators and the operator names a join can show as.
 fn plan(state: &Value) -> &Value {
     let plans = state["plans"].as_array().expect("plans");
     assert_eq!(plans.len(), 1, "one statement, one plan: {state:#}");

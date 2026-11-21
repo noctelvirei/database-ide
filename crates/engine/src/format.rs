@@ -72,8 +72,6 @@ fn format_script(text: &str) -> Result<String, Error> {
     Ok(output)
 }
 
-/// Copies the nonblank lines of the text between two batches (its `GO` lines) unchanged,
-/// each on a line of its own.
 fn push_separator_lines(output: &mut String, between: &str) {
     for line in between.lines().filter(|line| !line.trim().is_empty()) {
         newline(output, 1);
@@ -312,9 +310,8 @@ fn has_newline(text: &str) -> bool {
     text.contains(['\r', '\n'])
 }
 
-/// For a string literal that follows another one with only comments between them, whether
-/// a line break separates the two. PostgreSQL joins such literals only across a line break,
-/// so this must survive formatting. `None` when `index` doesn't continue a literal.
+/// For a string literal that follows another one with only comments between them, whether a line
+/// break separates the two. `None` when `index` doesn't continue a literal.
 fn literal_continues_on_new_line(tokens: &[Lexeme<'_>], index: usize) -> Option<bool> {
     if !tokens[index].is_string() {
         return None;

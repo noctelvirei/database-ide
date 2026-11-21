@@ -21,13 +21,9 @@ pub struct Property {
 /// A table or index referenced by an operator; names retain the server's quoting.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Object {
-    /// Database name when supplied.
     pub database: Option<String>,
-    /// Schema name when supplied.
     pub schema: Option<String>,
-    /// Table or relation name when supplied.
     pub table: Option<String>,
-    /// Index name when supplied.
     pub index: Option<String>,
 }
 
@@ -71,8 +67,8 @@ pub struct Operator {
 }
 
 impl Operator {
-    /// Larger/smaller row count ratio (at least 1); both zero gives 1, one zero infinity.
-    /// Returns None without actual rows. A value of at least 10 flags either direction.
+    /// Larger/smaller row count ratio (at least 1); both zero gives 1, one zero infinity. Returns
+    /// None without actual rows.
     pub fn estimate_error(&self) -> Option<f64> {
         self.actual_rows.map(|actual| {
             let estimate = self.estimated_rows_total;
@@ -90,7 +86,6 @@ impl Operator {
 pub struct Statement {
     /// Unescaped statement text, absent when the payload omits it.
     pub text: Option<String>,
-    /// Statement root and its ordered inputs.
     pub root: Operator,
 }
 
@@ -115,13 +110,10 @@ impl Plan {
 /// Parsing failures retain the source format's actionable error.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    /// SQL Server XML could not be decoded or interpreted.
     #[error(transparent)]
     Showplan(#[from] showplan::Error),
-    /// PostgreSQL JSON could not be decoded or interpreted.
     #[error(transparent)]
     Explain(#[from] explain::Error),
-    /// MySQL iterator JSON could not be decoded or interpreted.
     #[error(transparent)]
     MySql(#[from] mysql::Error),
 }

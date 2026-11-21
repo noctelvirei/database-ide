@@ -19,7 +19,6 @@ use support::{run_script, state};
 /// The table the source database holds and the test scripts.
 const TABLE: &str = "CREATE TABLE pears (id INT PRIMARY KEY, name VARCHAR(40) NOT NULL)";
 
-/// The selected explorer row.
 fn selected_row(state: &Value) -> &Value {
     state["explorer"]["rows"]
         .as_array()

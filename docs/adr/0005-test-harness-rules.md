@@ -97,6 +97,8 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 - Sweep's cleanup in crates/test-servers/src/mssql.rs does not retry DROP DATABASE on 3702, because a three-part-name user can hold locks from master; returning at once lets sweep skip that database without holding the DDL lock.
 - DDL_LOCK_TIMEOUT_MS in crates/test-servers/src/mssql.rs equals wait::QUERY_TIMEOUT, because the lock holder may spend a full DDL query budget; change them together.
 - run_retry in crates/test-servers/src/mssql.rs retries for up to two minutes because SQL Server's model database lock and rollback of a killed session can outlast one attempt on a busy server.
+- CONNECT_TIMEOUT_SECS in crates/test-servers/src/mssql.rs is 30 seconds and bounds TCP, TLS and SSPI or SQL login together, so a loaded server can finish signing in while a harness connection attempt still cannot wait forever.
+- create_database in crates/test-servers/src/mssql.rs retries CREATE DATABASE on error 1807, because the DDL lock only serializes harness creators and other clients on the server may still hold a lock on the model database.
 
 ## `crates/test-servers/src/mssql/wait.rs`
 
@@ -104,6 +106,9 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 - On SQL Server error 1222 the harness reports wait diagnostics (crates/test-servers/src/mssql/wait.rs) because the waiting statement has ended but the blocking transaction still holds its database locks.
 - wait::diagnostics in crates/test-servers/src/mssql/wait.rs reads DMVs on its own observer connection with a 15-second budget, enough while DDL is busy but bounded so a failure report cannot hang.
 - wait::close in crates/test-servers/src/mssql/wait.rs bounds closing a connection at 15 seconds, because a loaded TLS session can be slow to close and must not keep its session-owned locks indefinitely.
+- QUERY_TIMEOUT in crates/test-servers/src/mssql/wait.rs is two minutes for a query and its drain, because harness DDL can exceed 30 seconds when several test processes run against the server at once.
+- query_with_timeout in crates/test-servers/src/mssql/wait.rs takes the timeout as a parameter because sp_getapplock waits on its own server-side @LockTimeout; acquire_lock in crates/test-servers/src/mssql.rs passes that timeout plus LOCK_RESPONSE_GRACE so the lock result arrives before the client gives up.
+- close in crates/test-servers/src/mssql/wait.rs bounds close_connection with CLOSE_TIMEOUT (15 seconds), because a hung TLS close would otherwise keep the session, and the session-owned DDL application lock, alive indefinitely.
 
 ## `crates/test-servers/src/mysql.rs`
 

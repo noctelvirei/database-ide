@@ -18,7 +18,6 @@ SELECT CONCAT('schema:', schema_id), NULL, name, 'schema',
         THEN 1 ELSE 0 END AS bit) FROM sys.schemas
 "#;
 
-/// Declaration-order columns, including SQL Server details absent from the common column type.
 pub(super) const COLUMNS: &str = r#"
 SELECT (SELECT CONCAT('object:', c.object_id) AS object_key, c.name, CASE WHEN t.is_user_defined = 1 THEN QUOTENAME(SCHEMA_NAME(t.schema_id))
     + N'.' + QUOTENAME(t.name) ELSE t.name + CASE
@@ -92,7 +91,6 @@ FROM (
 ) rules ORDER BY name COLLATE Latin1_General_100_BIN2
 "#;
 
-/// All index metadata used by the explorer and rowstore CREATE INDEX scripts.
 pub(super) const INDEXES: &str = r#"
 SELECT (SELECT i.index_id, i.name, i.type_desc AS method, i.is_unique AS [unique],
     CAST(CASE WHEN i.is_primary_key = 1 OR i.is_unique_constraint = 1 THEN 1 ELSE 0 END AS bit) AS constraint_backed,

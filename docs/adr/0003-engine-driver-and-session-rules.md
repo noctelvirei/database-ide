@@ -88,6 +88,7 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 ## `crates/engine/src/postgres/metadata.rs`
 
 - postgres/metadata.rs drops its metadata connection when a lookup times out or fails, so later lookups do not queue behind a query still running on it.
+- Metadata::columns in crates/engine/src/postgres/metadata.rs looks base table and column names up for every result set and keeps no cache across calls, because a rename keeps the table OID and column number, so cached names would go stale.
 
 ## `crates/engine/src/postgres/plans.rs`
 

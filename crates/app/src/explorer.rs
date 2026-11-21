@@ -92,7 +92,6 @@ pub enum Kind {
 }
 
 impl Kind {
-    /// True for the rows that stand in for a list rather than show an item.
     pub fn is_placeholder(self) -> bool {
         matches!(self, Kind::Note | Kind::Loading)
     }
@@ -156,9 +155,7 @@ pub struct Explorer {
     /// its session only while its number is still here: editing, deleting or disconnecting
     /// the connection removes the entry, and the late session is closed.
     connecting: HashMap<String, u64>,
-    /// The number the next connect attempt gets.
     next_attempt: u64,
-    /// Folders the user has opened, by ID.
     expanded: HashSet<String>,
     /// The item Ctrl+X picked up, waiting for Ctrl+V.
     cut: Option<String>,

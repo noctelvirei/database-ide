@@ -5,10 +5,8 @@ use std::io::Write;
 
 use crate::session::{Column, Value};
 
-/// A CSV encoding or flush failure.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    /// Writing a record failed.
     #[error("CSV write failed: {0}")]
     Csv(#[from] ::csv::Error),
     /// Writing the BOM or flushing failed.

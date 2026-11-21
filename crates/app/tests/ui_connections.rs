@@ -304,7 +304,6 @@ fn ui_mysql_a_connection_in_a_coloured_folder_survives_a_restart() {
     assert_no_password_shown(&second, &servers);
 }
 
-/// Sets or clears the read-only flag on `path`.
 fn set_readonly(path: &Path, readonly: bool) {
     let mut permissions = std::fs::metadata(path).unwrap().permissions();
     permissions.set_readonly(readonly);

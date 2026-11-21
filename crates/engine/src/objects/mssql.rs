@@ -23,7 +23,6 @@ pub enum Error {
     /// Server or transport failure from the session.
     #[error("SQL Server catalog: {text}")]
     Server {
-        /// Displayable diagnostic.
         text: String,
         /// Native SQL Server error number, when available.
         code: Option<String>,
@@ -44,18 +43,11 @@ pub enum Error {
     NotFound,
     /// This script or child list does not apply to the supplied kind.
     #[error("{operation} is not offered for {kind:?}")]
-    Unsupported {
-        /// Requested operation.
-        operation: &'static str,
-        /// Supplied object kind.
-        kind: Kind,
-    },
+    Unsupported { operation: &'static str, kind: Kind },
 }
 
-/// SQL Server column details supplement the common explorer column without changing its contract.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct ColumnDetails {
-    /// Common type, nullability, expression and identity policy in declaration order.
     #[serde(flatten)]
     pub column: Column,
     /// Original identity seed as exact decimal text; absent for nonidentity columns.
@@ -64,13 +56,10 @@ pub struct ColumnDetails {
     pub identity_increment: Option<String>,
     /// Whether replication inserts bypass identity generation.
     pub identity_not_for_replication: Option<bool>,
-    /// Named default constraint, absent when there is no default.
     pub default_constraint: Option<String>,
     /// Character collation, absent for noncharacter columns.
     pub collation: Option<String>,
-    /// Whether SQL Server stores this column sparsely.
     pub sparse: bool,
-    /// Whether this uniqueidentifier column is the table's ROWGUIDCOL.
     pub rowguidcol: bool,
     #[serde(default)]
     unsupported: bool,

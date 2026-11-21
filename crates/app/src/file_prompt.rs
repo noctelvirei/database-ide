@@ -17,7 +17,6 @@ pub struct ScriptedPaths(VecDeque<PathBuf>);
 impl Global for ScriptedPaths {}
 
 impl ScriptedPaths {
-    /// Queues `path` as the answer to the next prompt.
     pub fn push(&mut self, path: PathBuf) {
         self.0.push_back(path);
     }

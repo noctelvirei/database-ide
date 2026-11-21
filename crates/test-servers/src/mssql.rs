@@ -27,7 +27,6 @@ const DDL_LOCK_TIMEOUT_MS: u32 = 120_000;
 const LOCK_RESPONSE_GRACE: Duration = Duration::from_secs(5);
 const RETRY_TIMEOUT: Duration = Duration::from_secs(120);
 const RETRY_INTERVAL: Duration = Duration::from_millis(500);
-/// Allow TCP, TLS and SSPI/login to finish under load, without an unlimited connection attempt.
 pub const CONNECT_TIMEOUT_SECS: u32 = 30;
 
 /// A harness failure; SQL Server errors retain driver diagnostics.
@@ -36,22 +35,18 @@ pub enum Error {
     /// DBIDE_MSSQL must be set to a host and TCP port separated by a comma.
     #[error("Set DBIDE_MSSQL to the SQL Server host,port (for example localhost,1433)")]
     MissingServer,
-    /// DBIDE_MSSQL did not contain a valid host and TCP port.
     #[error("DBIDE_MSSQL must contain a host and TCP port, for example localhost,1433")]
     InvalidServer,
     /// SQL Server rejected a command or the TDS connection failed.
     #[error("SQL Server harness failed: {}", tds_message(.0))]
     Tds(#[from] TdsError),
-    /// Reading a SQL script failed.
     #[error("Could not read SQL script: {0}")]
     Io(#[from] std::io::Error),
-    /// The server refused an application lock, so cleanup cannot safely proceed.
     #[error("Could not acquire SQL Server test harness lock: {0}")]
     Lock(String),
     /// A harness operation exceeded its deadline, with available server wait diagnostics.
     #[error("SQL Server harness wait: {0}")]
     Wait(String),
-    /// A SQL client lock was poisoned by a panic.
     #[error("SQL Server harness client lock was poisoned")]
     Poisoned,
 }
@@ -167,12 +162,10 @@ impl Mssql {
         })
     }
 
-    /// Configured SQL Server host.
     pub fn host(&self) -> &str {
         &self.host
     }
 
-    /// Configured SQL Server TCP port.
     pub fn port(&self) -> u16 {
         self.port
     }
@@ -322,7 +315,6 @@ async fn connect(
     .map_err(Error::from)
 }
 
-/// The DDL lock serializes harness creators; other clients may still lock model.
 fn create_database(runtime: &Runtime, client: &mut TdsClient, database: &str) -> Result<(), Error> {
     run_retry(
         runtime,

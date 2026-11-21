@@ -64,13 +64,11 @@ pub struct QueryTarget {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Status {
-    /// The tab has no connection.
     Unconnected,
     Connecting,
     /// Connected and free.
     Ready,
     Running,
-    /// Switching to another database.
     Switching,
     /// Loading the database list for the picker.
     Listing,
@@ -102,7 +100,6 @@ pub struct TabState {
     pub file: Option<std::path::PathBuf>,
     /// True while the text differs from the file.
     pub modified: bool,
-    /// The editor's text.
     pub text: String,
 }
 
@@ -134,7 +131,6 @@ pub struct QueryTab {
     run_cancelled: bool,
     /// Counts the tab's runs, so a task started for one run stops when the next begins.
     runs: u64,
-    /// True while the formatter works on the tab's text.
     formatting: bool,
     /// What the current or last run asked of the server.
     job: Job,
@@ -841,7 +837,6 @@ impl QueryTab {
         self.messages.push(message);
     }
 
-    /// The engine of the tab's connection.
     fn engine(&self) -> Option<Engine> {
         self.target.as_ref().map(|t| t.saved.connection.engine)
     }
@@ -865,7 +860,6 @@ impl QueryTab {
         }
     }
 
-    /// True while a run is under way, so Stop can cancel it.
     pub fn is_running(&self) -> bool {
         self.status == Status::Running
     }
@@ -957,7 +951,6 @@ impl QueryTab {
         self.shown = shown;
     }
 
-    /// Gives the editor keyboard focus.
     pub fn focus(&self, window: &mut Window, cx: &mut Context<Self>) {
         self.editor
             .update(cx, |editor, cx| editor.focus(window, cx));

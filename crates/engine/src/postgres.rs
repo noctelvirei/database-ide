@@ -451,7 +451,6 @@ async fn worker(
     }
 }
 
-/// The error a run reports when the session's connection is gone.
 fn closed() -> Event {
     Event::Error {
         text: "PostgreSQL connection is closed".into(),

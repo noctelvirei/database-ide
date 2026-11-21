@@ -19,7 +19,6 @@ use serde::Serialize;
 
 use super::{QueryTab, Status};
 
-/// The open dialog, kept for the UI script's state lines.
 pub(super) enum OpenDialog {
     Danger {
         state: DangerState,
@@ -33,7 +32,6 @@ pub(super) enum OpenDialog {
     },
 }
 
-/// One flagged statement as the dialog lists it.
 #[derive(Clone, Debug, Serialize)]
 pub struct Flagged {
     /// The editor line the statement starts on, counted from one.
@@ -48,7 +46,6 @@ pub struct Flagged {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Rows {
-    /// The tab is asking the server.
     Estimating,
     /// No estimate: the tab isn't connected, or the server gave none.
     Unknown,
@@ -106,10 +103,9 @@ fn matches(databases: &[String], typed: &str) -> Vec<String> {
         .collect()
 }
 
-/// The database Enter picks: the exact name, else an exact match ignoring case, else the
-/// first name containing the typed text, else the typed name itself, which the server may
-/// still accept (system databases aren't listed). `None` when nothing is typed. PostgreSQL
-/// names are case-sensitive, so `orders` must pick `orders` even when `Orders` comes first.
+/// The database Enter picks: the exact name, else an exact match ignoring case, else the first name
+/// containing the typed text, else the typed name itself, which the server may still accept (system
+/// databases aren't listed). `None` when nothing is typed.
 fn pick(databases: &[String], typed: &str) -> Option<String> {
     let typed = typed.trim();
     if typed.is_empty() {
@@ -129,7 +125,6 @@ fn pick(databases: &[String], typed: &str) -> Option<String> {
         .or_else(|| Some(typed.to_owned()))
 }
 
-/// A closer that clears the tab's dialog and gives its editor focus.
 fn closer(tab: &Entity<QueryTab>) -> impl Fn(&gpui::ClickEvent, &mut Window, &mut App) + 'static {
     let tab = tab.clone();
     move |_, window, cx| {

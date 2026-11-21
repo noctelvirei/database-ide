@@ -195,7 +195,6 @@ struct ForeignPart {
     delete: String,
 }
 
-/// Builds primary and unique constraints from indexes, then foreign keys and check clauses.
 pub(super) async fn constraints(
     session: &mut dyn Session,
     table: &Object,

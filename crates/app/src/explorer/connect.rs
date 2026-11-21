@@ -16,7 +16,6 @@ use gpui_component::input::{Input, InputState};
 use super::{Explorer, ExplorerEvent, OpenDialog, Server, Status, closer, footer};
 use crate::query_tab::{HeldPassword, QueryTarget};
 
-/// What to do once a connection's password is known.
 #[derive(Clone, Copy)]
 enum AfterSignIn {
     /// Connect the explorer's own session.

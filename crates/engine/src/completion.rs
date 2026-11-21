@@ -162,7 +162,6 @@ pub fn names_equal(typed: &str, catalog: &str, engine: Engine) -> bool {
     }
 }
 
-/// The tokenizer's SQL syntax rules for a connection's engine.
 fn dialect(engine: Engine) -> &'static dyn Dialect {
     match engine {
         Engine::SqlServer => &MsSqlDialect {},
@@ -192,7 +191,6 @@ impl Lexeme {
         }
     }
 
-    /// Opening delimiter for a quoted identifier.
     fn quote(&self) -> Option<char> {
         match &self.token {
             Token::Word(word) => word.quote_style,
@@ -208,7 +206,6 @@ impl Lexeme {
                 .is_some_and(|name| name.eq_ignore_ascii_case(keyword))
     }
 
-    /// Whether the token can name a source or alias at this position.
     fn identifier(&self, engine: Engine) -> bool {
         self.name()
             .is_some_and(|name| self.quote().is_some() || !keywords::reserved(name, engine))
@@ -314,9 +311,7 @@ fn lex(text: &str, dialect: &dyn Dialect) -> Vec<Lexeme> {
 
 /// A named source and the next unread token after its optional alias.
 struct Object {
-    /// Catalog components and alias recovered from the source.
     table: Table,
-    /// Token index immediately following the source.
     next: usize,
 }
 

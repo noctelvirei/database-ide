@@ -11,7 +11,6 @@ use super::{
 use crate::objects::{Kind, Object, Script};
 use crate::session::Session;
 
-/// Produces SQL only after re-resolving the catalog identity and checking the requested form.
 pub(super) async fn script(
     session: &mut dyn Session,
     object: &Object,

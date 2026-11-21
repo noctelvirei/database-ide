@@ -29,12 +29,7 @@ pub enum Error {
     Io(#[from] std::io::Error),
     /// A batch contained a row whose width differs from the result columns.
     #[error("Expected {expected} cells, received {actual}")]
-    RowWidth {
-        /// Number of result columns.
-        expected: usize,
-        /// Number of cells in the rejected row.
-        actual: usize,
-    },
+    RowWidth { expected: usize, actual: usize },
     /// The owning Store was closed or dropped.
     #[error("Result is closed")]
     Closed,

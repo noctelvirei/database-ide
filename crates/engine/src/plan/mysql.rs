@@ -5,7 +5,6 @@ use serde_json::Value;
 use super::{Object, Operator, Plan, Statement, cost_percent, raw_json};
 use crate::session::PlanFormat;
 
-/// Malformed JSON or invalid known operator fields.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     /// JSON syntax error with line and column.

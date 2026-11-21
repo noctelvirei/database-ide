@@ -21,10 +21,8 @@ use crate::session::{Event, Session, Value};
 
 mod queries;
 
-/// Catalog, session and unsupported Script as failures, ready for display.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    /// A catalog run failed; preserves SQLSTATE and line information from Session.
     #[error("PostgreSQL catalog: {text}")]
     Server {
         /// Server or transport diagnostic.
@@ -34,7 +32,6 @@ pub enum Error {
         /// One-based line in the catalog query, when supplied.
         line: Option<std::num::NonZeroU64>,
     },
-    /// The session did not return the expected JSON row shape.
     #[error("Unexpected PostgreSQL catalog response: {0}")]
     Catalog(String),
     /// PostgreSQL text cannot contain a zero byte.
@@ -48,12 +45,7 @@ pub enum Error {
     NotFound,
     /// This kind has no meaning for the requested script or child list.
     #[error("{operation} is not offered for {kind:?}")]
-    Unsupported {
-        /// Requested operation.
-        operation: &'static str,
-        /// Object kind whose operation was unavailable.
-        kind: Kind,
-    },
+    Unsupported { operation: &'static str, kind: Kind },
     /// Recreating inherited or partition child tables needs a multi-object script.
     #[error("Script as CREATE does not support inherited tables or partition children")]
     InheritedTable,
@@ -62,12 +54,7 @@ pub enum Error {
     TemporaryObject,
     /// A connector returned a session for a different database.
     #[error("Connector opened {actual} instead of {requested}")]
-    Database {
-        /// Database requested from the connector.
-        requested: String,
-        /// Database actually opened.
-        actual: String,
-    },
+    Database { requested: String, actual: String },
 }
 
 /// Lists non-template databases by name, including databases that refuse connections.

@@ -19,6 +19,7 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 ## `crates/engine/src/connections/credentials.rs`
 
 - crates/engine/src/connections/credentials.rs keeps only the formatted text of a keyring::Error, never the error value, because keyring's BadEncoding carries the password bytes, including in its source chain.
+- Credential Manager loses concurrent updates across threads and processes, so every native call in crates/engine/src/connections/credentials.rs (Credentials::store, read and delete) holds the one exclusive file lock from lock_credential_store, shared by all services, for that call only.
 
 ## `crates/engine/src/danger.rs`
 
@@ -56,6 +57,7 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 - Parenthesis::base in crates/engine/src/format.rs is the enclosing query's clause indentation, counted in four-space levels.
 - Parenthesis::indent in crates/engine/src/format.rs is the enclosing item's indentation, counted in four-space levels.
 - Parenthesis::item_depth in crates/engine/src/format.rs is the parenthesis depth at which commas and clause keywords belong to the enclosing query rather than to a nested expression.
+- literal_continues_on_new_line in crates/engine/src/format.rs exists because PostgreSQL concatenates adjacent string literals only when a line break separates them, so the formatter must keep a line break, or its absence, between continued literals.
 
 ## `crates/engine/src/grid_edit.rs`
 
@@ -89,11 +91,16 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 ## `crates/engine/src/objects/mysql.rs`
 
 - The MySQL catalog query in crates/engine/src/objects/mysql.rs converts information_schema text (utf8mb3) to utf8mb4 once, so filters can compare it with utf8mb4 literals without a collation clash.
+- supports in crates/engine/src/objects/mysql.rs offers no ALTER form for procedures and functions, because MySQL ALTER PROCEDURE/FUNCTION cannot replace a routine body and the only alternative, DROP then CREATE, is destructive.
 
 ## `crates/engine/src/objects/mysql/metadata.rs`
 
 - Index scripts in crates/engine/src/objects/mysql/metadata.rs omit the prefix length on SPATIAL key parts: information_schema reports SUB_PART 32 for them, but MySQL rejects a prefix on a spatial key.
 - The FULLTEXT parser lookup in crates/engine/src/objects/mysql/metadata.rs scans ordinary tokens because MySqlDialect expands versioned comments (such as /*!50100 WITH PARSER ... */) into their executable tokens.
+
+## `crates/engine/src/objects/mysql/queries.rs`
+
+- queries::INDEXES in crates/engine/src/objects/mysql/queries.rs returns one row per index key part ordered by SEQ_IN_INDEX and metadata::indexes groups them, instead of aggregating with GROUP_CONCAT, because GROUP_CONCAT truncates at group_concat_max_len and would cut long composite keys.
 
 ## `crates/engine/src/objects/mysql/scripts.rs`
 
@@ -124,3 +131,4 @@ A change to the code a rule names either keeps the rule or edits it here in the 
 - qualified_identifier in crates/engine/src/sql.rs decodes server-reported names with the generic and SQL Server dialects in turn, because their quoting follows the source server, not the dialect chosen for an INSERT export.
 - MySQL string literals from crates/engine/src/sql.rs are hex wrapped in CONVERT(... USING utf8mb4), so they do not depend on NO_BACKSLASH_ESCAPES or the connection character set.
 - original_literal in crates/engine/src/sql.rs sends PostgreSQL originals as untyped string literals so the server coerces them to the column type; a numeric literal would promote a real column to double and break equality.
+- mssql_collate in crates/engine/src/sql.rs writes the collation name unquoted and refuses anything but letters, digits and underscores, because SQL Server's COLLATE clause takes the name bare and a bracketed name is a syntax error.

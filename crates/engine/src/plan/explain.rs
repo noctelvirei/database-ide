@@ -5,7 +5,6 @@ use serde_json::Value;
 use super::{Object, Operator, Plan, Statement, cost_percent, raw_json};
 use crate::session::PlanFormat;
 
-/// JSON syntax and required plan-shape failures.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     /// JSON was malformed, with the decoder's line and column.

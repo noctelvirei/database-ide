@@ -8,7 +8,6 @@
 use gpui::SharedString;
 use serde::Serialize;
 
-/// How a line is drawn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Tone {
@@ -20,7 +19,6 @@ pub enum Tone {
     Error,
 }
 
-/// One line of the strip.
 #[derive(Clone, Debug)]
 pub struct Message {
     pub text: SharedString,
@@ -91,7 +89,6 @@ impl Messages {
         Some(line)
     }
 
-    /// The editor line the chosen message points at, for Enter.
     pub fn chosen_line(&self) -> Option<u32> {
         self.lines.get(self.chosen?)?.line
     }

@@ -1,8 +1,4 @@
 //! Validated ISO 8601 text for the common calendar and clock range.
-//!
-//! shortcut: four-digit years and ordinary clock times only, replace with date/time types
-//! when temporal arithmetic is needed; engines preserve infinity, BC dates, leap seconds,
-//! MySQL zero dates and duration-valued TIME as Value::Other instead of losing them.
 
 /// A temporal string outside the documented ISO 8601 representation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]

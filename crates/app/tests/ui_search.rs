@@ -19,7 +19,6 @@ use support::{run_script, state};
 /// The table only the far database holds.
 const TABLE: &str = "CREATE TABLE far_away_quinces (id INT PRIMARY KEY)";
 
-/// The selected explorer row.
 fn selected_row(state: &Value) -> &Value {
     state["explorer"]["rows"]
         .as_array()
@@ -27,7 +26,6 @@ fn selected_row(state: &Value) -> &Value {
         .unwrap_or_else(|| panic!("no row selected: {state:#}"))
 }
 
-/// The messages strip's lines.
 fn messages(state: &Value) -> Vec<&str> {
     state["messages"]
         .as_array()

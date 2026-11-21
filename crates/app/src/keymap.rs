@@ -32,54 +32,35 @@ actions!(
         NextPane,
         /// Moves focus to the previous pane, wrapping before the first (Shift+F6).
         PrevPane,
-        /// Moves focus to the object explorer (F8).
         FocusExplorer,
-        /// Hides or shows the results pane (Ctrl+R).
         ToggleResults,
         /// Runs the selection, or the whole tab (F5, Ctrl+E).
         Run,
-        /// Cancels the running query (Alt+Break).
         CancelRun,
-        /// Shows the estimated plan (Ctrl+L).
         EstimatedPlan,
-        /// Turns including the actual plan on or off (Ctrl+M).
         ToggleActualPlan,
-        /// Turns sending each run's rows to a file instead of the grid on or off
-        /// (Ctrl+Shift+F).
         ToggleResultsToFile,
         /// Switches the plan between tree and graph (F9).
         TogglePlanView,
         /// Opens a new query tab on the current connection (Ctrl+N).
         NewQueryTab,
-        /// Moves to the next query tab (Ctrl+Tab).
         NextQueryTab,
-        /// Comments out the selected lines (Ctrl+K Ctrl+C).
         CommentLines,
-        /// Uncomments the selected lines (Ctrl+K Ctrl+U).
         UncommentLines,
         /// Formats the selection, or the whole tab (Ctrl+K Ctrl+F).
         Format,
-        /// Reloads the autocomplete object list (Ctrl+Shift+R).
         RefreshAutocomplete,
-        /// Picks the tab's current database (Ctrl+U).
         PickDatabase,
         /// Opens a `.sql` or `.sqlplan` file (Ctrl+O).
         OpenFile,
         /// Saves the tab to its `.sql` file (Ctrl+S).
         SaveFile,
-        /// Opens the menu bar's File menu (Alt+F, F10).
         OpenFileMenu,
-        /// Opens the menu bar's Edit menu (Alt+E).
         OpenEditMenu,
-        /// Opens the menu bar's View menu (Alt+V).
         OpenViewMenu,
-        /// Opens the menu bar's Query menu (Alt+Q).
         OpenQueryMenu,
-        /// Opens the menu bar's Help menu (Alt+H).
         OpenHelpMenu,
-        /// Closes the app (File, Exit).
         Quit,
-        /// Opens the query history panel (Ctrl+Shift+H).
         ShowHistory,
         /// Lists every menu item's keys (Help, Keyboard shortcuts).
         ShowShortcuts,
@@ -99,7 +80,6 @@ actions!(
         NewFolder,
         /// Opens the selected connection or folder's dialog (Alt+Enter).
         EditItem,
-        /// Renames the selected connection or folder (F2).
         RenameItem,
         /// Deletes the selected connection, or folder and all it holds, after asking (Delete).
         DeleteItem,
@@ -111,11 +91,9 @@ actions!(
         PasteItemAtTop,
         /// Connects the selected connection, or opens or closes a folder (Enter).
         ConnectItem,
-        /// Disconnects the selected connection (Ctrl+Shift+D).
         DisconnectItem,
         /// Moves focus to the explorer's filter box (Ctrl+F).
         FilterObjects,
-        /// Opens the selected row's menu (the context-menu key, Shift+F10).
         ItemMenu,
         /// Opens the selected object's CREATE script in a new query tab.
         ScriptCreate,
@@ -156,11 +134,9 @@ actions!(
         ExtendLeft,
         /// Grows the selected block by a column to the right (Shift+Right).
         ExtendRight,
-        /// Selects the grid's first cell (Ctrl+Home).
         FirstCell,
         /// Selects the grid's last cell: the last column of the last row so far (Ctrl+End).
         LastCell,
-        /// Selects every cell of the grid (Ctrl+A).
         SelectAll,
         /// Selects the selected cell's row (Shift+Space).
         SelectRow,
@@ -168,22 +144,16 @@ actions!(
         SelectColumn,
         /// Copies the selected block as tab-separated text (Ctrl+C).
         CopyBlock,
-        /// Copies the selected block with its column names (Ctrl+Shift+C).
         CopyBlockWithHeaders,
-        /// Moves to the next result set's grid (Ctrl+Down).
         NextResult,
-        /// Moves to the previous result set's grid (Ctrl+Up).
         PreviousResult,
         /// Fills the results pane with the focused grid or plan, or stacks them again
         /// (Alt+Enter).
         ToggleMaximise,
-        /// Selects the plan's previous operator (Up).
         PreviousOperator,
-        /// Selects the plan's next operator (Down).
         NextOperator,
         /// Selects the plan's first operator, the statement (Home).
         FirstOperator,
-        /// Selects the plan's last operator (End).
         LastOperator,
         /// Selects the operator the selected one feeds (Left).
         ParentOperator,
@@ -197,9 +167,6 @@ actions!(
 );
 
 /// Binds every key above for the whole app. Call once, after `gpui_component::init`.
-///
-/// Alt+Break is bound as `alt-pause`, but gpui 0.3.12 does not translate the Windows
-/// Pause/Break key into a keystroke, so a physical Alt+Break does not reach the app yet.
 pub fn bind(cx: &mut App) {
     cx.bind_keys([
         KeyBinding::new("f6", NextPane, None),

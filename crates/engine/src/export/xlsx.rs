@@ -6,7 +6,6 @@ use rust_xlsxwriter::{ExcelDateTime, Format, Workbook, Worksheet};
 
 use crate::session::{Column, Value};
 
-/// Workbook creation, cell encoding or finalization failed.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     /// Excel's cell or worksheet bounds were exceeded, or workbook I/O failed.

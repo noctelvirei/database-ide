@@ -11,7 +11,6 @@ pub enum Error {
     /// Native Credential Manager rejected an operation.
     #[error("credential store: {0}")]
     Keyring(String),
-    /// Native credentials are not supported on this platform yet.
     #[error("credential storage requires Windows")]
     Unsupported,
     /// An empty service or connection ID is not a valid credential key.
@@ -26,8 +25,6 @@ impl From<keyring::Error> for Error {
 }
 
 /// An isolated credential namespace; production uses database-ide, tests database-ide-test.
-/// Credential Manager loses concurrent updates across threads and processes, so each native
-/// call holds one exclusive file lock shared by all services, for that call only.
 #[derive(Debug)]
 pub struct Credentials {
     service: String,

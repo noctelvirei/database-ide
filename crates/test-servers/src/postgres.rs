@@ -31,7 +31,6 @@ pub enum Error {
     /// An external program failed; includes its output but never its environment.
     #[error("{program} failed: {output}")]
     Command {
-        /// Program whose exit status was unsuccessful.
         program: &'static str,
         /// Exit status and stdout/stderr diagnostics.
         output: String,

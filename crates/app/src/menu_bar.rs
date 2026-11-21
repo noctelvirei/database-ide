@@ -2,11 +2,9 @@
 //! of the window, so every action can be found without knowing its key. Each item runs the
 //! same action its shortcut does and shows that shortcut, read from the keymap.
 //!
-//! The bar is built from gpui-component's `PopupMenu` rather than its `AppMenuBar`, whose
-//! menus can't be opened by Alt+letter without changing gpui-kit. A menu is built when it
-//! opens, from the workbench's situation at that moment, so greyed and ticked items are
-//! always current. Its actions go to the focus that was active before it opened, or for Edit
-//! outside the results, to the editor.
+//! A menu is built when it opens, from the workbench's situation at that moment, so greyed and
+//! ticked items are always current. Its actions go to the focus that was active before it opened,
+//! or for Edit outside the results, to the editor.
 //!
 //! Alt+F, Alt+E, Alt+V, Alt+Q and Alt+H open a menu, and F10 opens File; Left and Right move
 //! to the next menu, and the menu's own Up, Down, Enter and Escape move through it. Help
@@ -75,11 +73,9 @@ pub struct Situation {
     pub actual_plan: bool,
     pub results_to_file: bool,
     pub results_visible: bool,
-    /// The active tab's plans show as a graph.
     pub plan_graph: bool,
     /// The results pane had focus: Edit's Copy and Select all work on its grid.
     pub in_results: bool,
-    /// Where Edit's actions go, and the other menus' (the focus before the menu opened).
     pub edit_target: FocusHandle,
     pub previous: FocusHandle,
 }
@@ -109,7 +105,6 @@ fn toggle(label: &'static str, action: impl Action, on: bool) -> Item {
     }
 }
 
-/// `menu`'s items in `s`. Items for features not built yet are left out.
 fn items(menu: Menu, s: &Situation) -> Vec<Item> {
     use gpui_component::input;
     let editing = !s.in_results;
@@ -172,7 +167,6 @@ fn items(menu: Menu, s: &Situation) -> Vec<Item> {
     }
 }
 
-/// Where `menu`'s actions go.
 fn target(menu: Menu, s: &Situation) -> FocusHandle {
     match menu {
         Menu::Edit => s.edit_target.clone(),
@@ -331,7 +325,6 @@ impl MenuBar {
         self.focused_menu(window, cx).map(|open| &open.situation)
     }
 
-    /// Help's panels: the keyboard shortcuts of every menu item, or About.
     pub fn show_shortcuts(
         &mut self,
         situation: &Situation,
@@ -569,7 +562,6 @@ impl Render for MenuBar {
     }
 }
 
-/// The action that opens `menu`, as its Alt key does.
 pub fn open_action(menu: Menu) -> Box<dyn Action> {
     use crate::keymap::{OpenEditMenu, OpenFileMenu, OpenHelpMenu, OpenQueryMenu, OpenViewMenu};
     match menu {

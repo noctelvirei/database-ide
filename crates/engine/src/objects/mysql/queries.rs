@@ -1,7 +1,5 @@
 //! MySQL 8.4 catalog SQL; substitutions are UTF8 hex literals, never SQL fragments from callers.
-//! Name predicates convert utf8mb3 catalog text before comparing it with UTF8 literals.
 
-/// Visible user databases; enumeration opens no additional connections.
 pub(super) const DATABASES: &str = r#"
 SELECT CAST(JSON_OBJECT('id', JSON_OBJECT('database', SCHEMA_NAME,
     'key', CONCAT('database:', HEX(SCHEMA_NAME))), 'schema', NULL, 'name', SCHEMA_NAME,
@@ -28,7 +26,6 @@ SELECT CONCAT('schema:', HEX(SCHEMA_NAME)), NULL, SCHEMA_NAME, 'schema'
 FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = DATABASE()
 "#;
 
-/// Common object shape, including the synthetic database-as-schema node.
 pub(super) const OBJECT_JSON: &str = r#"JSON_OBJECT(
     'id', JSON_OBJECT('database', DATABASE(), 'key', object_key),
     'schema', schema_name, 'name', name, 'kind', kind,
@@ -52,7 +49,6 @@ SELECT CAST(JSON_OBJECT('object_key', CONCAT('table:', HEX(TABLE_NAME)), 'name',
 FROM information_schema.COLUMNS
 "#;
 
-/// One row per index key part, retaining order without GROUP_CONCAT's length limit.
 pub(super) const INDEXES: &str = r#"
 SELECT CAST(JSON_OBJECT('name', INDEX_NAME, 'column', COLUMN_NAME, 'expression', EXPRESSION,
     'prefix', SUB_PART, 'descending', IF(COLLATION = 'D', 1, 0), 'non_unique', NON_UNIQUE,
@@ -63,7 +59,6 @@ FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()
 ORDER BY BINARY INDEX_NAME, SEQ_IN_INDEX
 "#;
 
-/// Ordered foreign key parts with their target identity and referential actions.
 pub(super) const FOREIGN_KEYS: &str = r#"
 SELECT CAST(JSON_OBJECT('name', k.CONSTRAINT_NAME, 'column', k.COLUMN_NAME,
     'database', k.REFERENCED_TABLE_SCHEMA, 'table', k.REFERENCED_TABLE_NAME,
