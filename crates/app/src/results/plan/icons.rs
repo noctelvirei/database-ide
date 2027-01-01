@@ -462,11 +462,11 @@ const BY_WORDS: [(&str, &str); 37] = [
     ("merge join", "merge_join"),
     ("index only scan", "index_scan"),
     ("covering index", "index_scan"),
+    ("bitmap index scan", "index_seek"),
     ("index scan", "index_seek"),
     ("index lookup", "index_seek"),
     ("index range scan", "index_seek"),
     ("single-row index", "index_seek"),
-    ("bitmap index scan", "index_seek"),
     ("bitmap heap scan", "rid_lookup"),
     ("seq scan", "table_scan"),
     ("table scan", "table_scan"),
@@ -522,4 +522,21 @@ fn name_for(operator: &Operator, root: bool) -> &'static str {
         .iter()
         .find(|(phrase, _)| words.contains(phrase))
         .map_or(CATCH_ALL, |(_, icon)| icon)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::BY_WORDS;
+
+    #[test]
+    fn specific_phrases_precede_the_words_they_contain() {
+        for (index, &(phrase, _)) in BY_WORDS.iter().enumerate() {
+            for &(later, _) in &BY_WORDS[index + 1..] {
+                assert!(
+                    !later.contains(phrase),
+                    "{phrase:?} would match before {later:?}"
+                );
+            }
+        }
+    }
 }
